@@ -1,0 +1,129 @@
+name: RentWise AI CI & Security Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  verify-and-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18.4-alpine
+        env:
+          POSTGRES_USER: rentwise
+          POSTGRES_PASSWORD: rentwise_ci_password
+          POSTGRES_DB: rentwise_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7.4-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://rentwise:rentwise_ci_password@localhost:5432/rentwise_test?schema=public
+      TEST_DATABASE_URL: postgresql://rentwise:rentwise_ci_password@localhost:5432/rentwise_test?schema=public
+      REDIS_URL: redis://localhost:6379
+      SESSION_SECRET: ci-only-session-secret-at-least-32-chars
+      CSRF_SECRET: ci-only-csrf-secret-at-least-32-chars
+      ADMIN_MFA_ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      AI_MODE: mock
+      EMBEDDING_PROVIDER: mock
+      ALLOW_SYNTHETIC_DEMO: 'true'
+      ADMIN_REQUIRE_MFA: 'false'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@4bc047ad259df6fc24a6c9b0f9a0cb08cf17fbe5 # v2.0.2
+        with:
+          bun-version: 1.4.2
+
+      - name: Install dependencies (frozen lockfile)
+        run: bun install --frozen-lockfile
+
+      - name: Validate ML datasets & provenance
+        run: python3 ml/scripts/validate_datasets.py
+
+      - name: Prisma generate, migrate & seed
+        run: |
+          bun run --cwd backend db:generate
+          bun run --cwd backend db:migrate
+          bun run --cwd backend db:seed
+          bun run --cwd backend vector:index
+
+      - name: Typecheck & Lint
+        run: |
+          bun run typecheck
+          bun run lint
+
+      - name: Run Backend Tests
+        run: bun run --cwd backend test
+
+      - name: Build Client & Backend
+        run: bun run build
+
+      - name: Install Playwright Chromium & run E2E + Axe Accessibility
+        run: |
+          cd client
+          bunx playwright install chromium
+          cd ..
+          (cd backend && bun src/server.ts &)
+          (cd client && bun run start &)
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:3000/ >/dev/null && break || sleep 1; done
+          cd client && bun run test:e2e
+
+  security-scans:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Gitleaks secret scan
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Semgrep SAST
+        uses: returntocorp/semgrep-action@713efdd345f3035192eaa63f56867b88e63e4e5d # v1
+        with:
+          config: p/typescript p/owasp-top-ten p/nodejs
+
+      - name: OSV-Scanner SCA
+        uses: google/osv-scanner-action/osv-scanner-action@v2.0.0
+        with:
+          scan-args: |-
+            --lockfile=bun.lock
+
+      - name: Trivy FS & SBOM (CycloneDX)
+        uses: aquasecurity/trivy-action@0.30.0
+        with:
+          scan-type: fs
+          format: cyclonedx
+          output: sbom-cyclonedx.json
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+
+      - name: Upload SBOM artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b54044f792e03e76f55c70eaf # v4.6.2
+        with:
+          name: sbom-cyclonedx
+          path: sbom-cyclonedx.json

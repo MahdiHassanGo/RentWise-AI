@@ -1,0 +1,19 @@
+{
+  "name": "rentwise-ai",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "backend",
+    "client"
+  ],
+  "scripts": {
+    "dev": "bun run --filter '*' dev",
+    "build": "bun run --cwd backend build && bun run --cwd client build",
+    "typecheck": "bun run --cwd backend typecheck && bun run --cwd client typecheck",
+    "lint": "bun run --cwd backend lint && bun run --cwd client lint",
+    "test": "bun run --cwd backend test",
+    "db:migrate": "bun run --cwd backend db:migrate",
+    "db:seed": "bun run --cwd backend db:seed",
+    "vector:index": "bun run --cwd backend vector:index"
+  }
+}

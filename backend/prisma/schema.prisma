@@ -1,0 +1,320 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum AuthTokenPurpose {
+  EMAIL_VERIFY
+  PASSWORD_RESET
+}
+
+enum PropertyType {
+  STUDIO
+  APARTMENT
+}
+
+enum Furnishing {
+  UNFURNISHED
+  SEMI_FURNISHED
+  FURNISHED
+}
+
+enum NoiseLevel {
+  LOW
+  MODERATE
+  HIGH
+}
+
+enum PropertyStatus {
+  DRAFT
+  AVAILABLE
+  UNAVAILABLE
+  ARCHIVED
+}
+
+enum SourceType {
+  SYNTHETIC
+  VERIFIED_PARTNER
+}
+
+enum Amenity {
+  WATER_SUPPLY
+  LIFT
+  BACKUP_POWER
+  BALCONY
+  PARKING
+  CCTV_COMMON_AREAS
+  INTERNET_READY
+  WHEELCHAIR_ACCESS
+}
+
+enum ReviewAspect {
+  MAINTENANCE
+  NOISE
+  VALUE
+  TRANSIT
+  AMENITIES
+  MANAGEMENT
+}
+
+enum ModerationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ChatRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+enum ChatMessageStatus {
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum IndexJobStatus {
+  PENDING
+  PROCESSING
+  SUCCEEDED
+  FAILED
+}
+
+enum IndexAction {
+  UPSERT
+  DELETE
+}
+
+model User {
+  id                  String        @id @default(uuid()) @db.Uuid
+  email               String        @unique
+  passwordHash        String
+  displayName         String
+  role                UserRole      @default(USER)
+  status              UserStatus    @default(ACTIVE)
+  emailVerifiedAt     DateTime?
+  totpSecretEncrypted String?
+  totpEnabled         Boolean       @default(false)
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  sessions            Session[]
+  authTokens          AuthToken[]
+  favorites           Favorite[]
+  reviews             Review[]
+  chatSessions        ChatSession[]
+  auditEvents         AuditEvent[]  @relation("AuditActor")
+
+  @@index([status, role])
+}
+
+model Session {
+  id            String    @id @default(uuid()) @db.Uuid
+  tokenHash     String    @unique
+  csrfTokenHash String
+  userId        String    @db.Uuid
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt     DateTime
+  idleExpiresAt DateTime
+  revokedAt     DateTime?
+  lastSeenAt    DateTime  @default(now())
+  createdAt     DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model AuthToken {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @db.Uuid
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose   AuthTokenPurpose
+  tokenHash String           @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([userId, purpose])
+  @@index([expiresAt])
+}
+
+model Property {
+  id                        String         @id @default(uuid()) @db.Uuid
+  slug                      String         @unique
+  title                     String
+  city                      String
+  country                   String
+  neighborhood              String
+  currency                  String         @default("BDT") @db.VarChar(3)
+  propertyType              PropertyType
+  bedrooms                  Int
+  bathrooms                 Int
+  areaSqft                  Int
+  /// Stored in integer minor units (paisa = BDT * 100). Never float.
+  monthlyRent               Int
+  serviceCharge             Int?
+  estimatedMonthlyUtilities Int?
+  securityDeposit           Int?
+  oneTimeFee                Int?
+  minimumLeaseMonths        Int
+  furnishing                Furnishing
+  amenities                 Amenity[]
+  petsAllowed               Boolean        @default(false)
+  estimatedTransitDistanceM Int
+  estimatedNoiseLevel       NoiseLevel
+  status                    PropertyStatus @default(DRAFT)
+  availableFrom             DateTime?      @db.Date
+  description               String
+  imageUrls                 String[]
+  sourceType                SourceType     @default(SYNTHETIC)
+  isSynthetic               Boolean        @default(true)
+  sourceUrl                 String?
+  sourceDate                DateTime?
+  version                   Int            @default(1)
+  publishedAt               DateTime?
+  createdAt                 DateTime       @default(now())
+  updatedAt                 DateTime       @updatedAt
+
+  reviews                   Review[]
+  reviewSummary             ReviewSummary?
+  favorites                 Favorite[]
+  indexJobs                 IndexJob[]
+
+  @@index([status, neighborhood, currency, bedrooms, monthlyRent])
+  @@index([status, updatedAt])
+}
+
+model Review {
+  id               String           @id @default(uuid()) @db.Uuid
+  propertyId       String           @db.Uuid
+  property         Property         @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  authorUserId     String?          @db.Uuid
+  author           User?            @relation(fields: [authorUserId], references: [id], onDelete: SetNull)
+  displayName      String
+  rating           Int
+  aspect           ReviewAspect
+  content          String
+  moderationStatus ModerationStatus @default(PENDING)
+  isSynthetic      Boolean          @default(false)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([propertyId, moderationStatus, createdAt(sort: Desc)])
+  @@index([moderationStatus, createdAt(sort: Desc)])
+}
+
+model ReviewSummary {
+  id                String   @id @default(uuid()) @db.Uuid
+  propertyId        String   @unique @db.Uuid
+  property          Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  overview          String
+  pros              Json
+  cons              Json
+  evidenceReviewIds String[]
+  reviewCount       Int
+  averageRatingX100 Int
+  generatedAt       DateTime
+  expiresAt         DateTime
+  inputHash         String
+  modelVersion      String
+  promptVersion     String
+  updatedAt         DateTime @updatedAt
+
+  @@index([expiresAt])
+}
+
+model Favorite {
+  userId     String   @db.Uuid
+  propertyId String   @db.Uuid
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@id([userId, propertyId])
+  @@index([userId, createdAt(sort: Desc)])
+}
+
+model ChatSession {
+  id          String        @id @default(uuid()) @db.Uuid
+  ownerUserId String        @db.Uuid
+  owner       User          @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  title       String
+  expiresAt   DateTime
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  messages    ChatMessage[]
+
+  @@index([ownerUserId, updatedAt(sort: Desc)])
+  @@index([expiresAt])
+}
+
+model ChatMessage {
+  id             String            @id @default(uuid()) @db.Uuid
+  sessionId      String            @db.Uuid
+  session        ChatSession       @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role           ChatRole
+  content        String
+  citations      Json?
+  metadata       Json?
+  requestId      String
+  idempotencyKey String?
+  status         ChatMessageStatus @default(COMPLETED)
+  createdAt      DateTime          @default(now())
+
+  @@index([sessionId, createdAt(sort: Asc)])
+}
+
+model AuditEvent {
+  id          String   @id @default(uuid()) @db.Uuid
+  actorUserId String?  @db.Uuid
+  actor       User?    @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+  actorRole   String?
+  action      String
+  targetType  String
+  targetId    String?
+  outcome     String
+  requestId   String
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt(sort: Desc)])
+  @@index([actorUserId, createdAt(sort: Desc)])
+  @@index([action, createdAt(sort: Desc)])
+}
+
+model IndexJob {
+  id              String         @id @default(uuid()) @db.Uuid
+  propertyId      String         @db.Uuid
+  property        Property       @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  propertyVersion Int
+  action          IndexAction    @default(UPSERT)
+  status          IndexJobStatus @default(PENDING)
+  attempts        Int            @default(0)
+  nextRetryAt     DateTime       @default(now())
+  lastError       String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([status, nextRetryAt])
+  @@index([propertyId, propertyVersion])
+}

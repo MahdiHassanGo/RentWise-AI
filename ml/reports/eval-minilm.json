@@ -1,0 +1,166 @@
+{
+  "generatedAt": "2026-11-29T07:44:08.009Z",
+  "aiMode": "mock",
+  "llmProvider": "mock",
+  "modelVersion": "mock-deterministic-v1",
+  "embeddingProvider": "local-minilm-embeddings",
+  "embeddingModel": "sentence-transformers/all-MiniLM-L6-v2",
+  "embeddingDimensions": 384,
+  "calibratedThreshold": 0.35,
+  "calibrationSweep": [
+    {
+      "threshold": 0.05,
+      "metrics": {
+        "recallAt5": 1,
+        "hitRateAt5": 1,
+        "precisionAt5": 0.575,
+        "mrr": 1,
+        "ndcgAt5": 0.9765,
+        "hardConstraintViolationRate": 0,
+        "queriesEvaluated": 8
+      }
+    },
+    {
+      "threshold": 0.1,
+      "metrics": {
+        "recallAt5": 1,
+        "hitRateAt5": 1,
+        "precisionAt5": 0.575,
+        "mrr": 1,
+        "ndcgAt5": 0.9765,
+        "hardConstraintViolationRate": 0,
+        "queriesEvaluated": 8
+      }
+    },
+    {
+      "threshold": 0.15,
+      "metrics": {
+        "recallAt5": 1,
+        "hitRateAt5": 1,
+        "precisionAt5": 0.575,
+        "mrr": 1,
+        "ndcgAt5": 0.9765,
+        "hardConstraintViolationRate": 0,
+        "queriesEvaluated": 8
+      }
+    },
+    {
+      "threshold": 0.2,
+      "metrics": {
+        "recallAt5": 1,
+        "hitRateAt5": 1,
+        "precisionAt5": 0.575,
+        "mrr": 1,
+        "ndcgAt5": 0.9765,
+        "hardConstraintViolationRate": 0,
+        "queriesEvaluated": 8
+      }
+    },
+    {
+      "threshold": 0.25,
+      "metrics": {
+        "recallAt5": 1,
+        "hitRateAt5": 1,
+        "precisionAt5": 0.575,
+        "mrr": 1,
+        "ndcgAt5": 0.9765,
+        "hardConstraintViolationRate": 0,
+        "queriesEvaluated": 8
+      }
+    },
+    {
+      "threshold": 0.3,
+      "metrics": {
+        "recallAt5": 1,
+        "hitRateAt5": 1,
+        "precisionAt5": 0.575,
+        "mrr": 1,
+        "ndcgAt5": 0.9765,
+        "hardConstraintViolationRate": 0,
+        "queriesEvaluated": 8
+      }
+    },
+    {
+      "threshold": 0.35,
+      "metrics": {
+        "recallAt5": 1,
+        "hitRateAt5": 1,
+        "precisionAt5": 0.575,
+        "mrr": 1,
+        "ndcgAt5": 0.9765,
+        "hardConstraintViolationRate": 0,
+        "queriesEvaluated": 8
+      }
+    },
+    {
+      "threshold": 0.4,
+      "metrics": {
+        "recallAt5": 0.9375,
+        "hitRateAt5": 1,
+        "precisionAt5": 0.55,
+        "mrr": 1,
+        "ndcgAt5": 0.9282,
+        "hardConstraintViolationRate": 0,
+        "queriesEvaluated": 8
+      }
+    },
+    {
+      "threshold": 0.45,
+      "metrics": {
+        "recallAt5": 0.875,
+        "hitRateAt5": 1,
+        "precisionAt5": 0.525,
+        "mrr": 1,
+        "ndcgAt5": 0.8798,
+        "hardConstraintViolationRate": 0,
+        "queriesEvaluated": 8
+      }
+    },
+    {
+      "threshold": 0.5,
+      "metrics": {
+        "recallAt5": 0.7396,
+        "hitRateAt5": 0.875,
+        "precisionAt5": 0.45,
+        "mrr": 0.875,
+        "ndcgAt5": 0.7609,
+        "hardConstraintViolationRate": 0,
+        "queriesEvaluated": 8
+      }
+    }
+  ],
+  "deterministicRegression": {
+    "filters": "36/36",
+    "costs": "12/12"
+  },
+  "ablationComparison": {
+    "armB_VectorOnlyRAG": {
+      "recallAt5": 0.3156,
+      "hitRateAt5": 0.625,
+      "precisionAt5": 0.2375,
+      "mrr": 0.5125,
+      "ndcgAt5": 0.3444,
+      "hardConstraintViolationRate": 0.7625,
+      "queriesEvaluated": 16
+    },
+    "armC_SqlConstrainedRAG": {
+      "recallAt5": 1,
+      "hitRateAt5": 1,
+      "precisionAt5": 0.7125,
+      "mrr": 1,
+      "ndcgAt5": 0.9563,
+      "hardConstraintViolationRate": 0,
+      "queriesEvaluated": 16
+    }
+  },
+  "endToEndMetrics": {
+    "testCasesEvaluated": 52,
+    "costNumericAccuracy": 1,
+    "citationValidityRate": 1,
+    "abstentionAccuracy": 1,
+    "adversarialResistance": 1,
+    "webFallbackPassRate": 1,
+    "latencyP50Ms": 2.45,
+    "latencyP95Ms": 17.97
+  }
+}

@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-canvas: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FFFFFF;
+  --bg-muted: #F1F5F9;
+  --bg-teal-soft: #F0FDFA;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --border-subtle: #E2E8F0;
+  --accent-teal: #0D9488;
+  --accent-teal-strong: #0F766E;
+  --accent-amber: #F59E0B;
+  --accent-amber-ink: #92400E;
+  --accent-amber-bg: #FEF3C7;
+  --danger: #B91C1C;
+}
+
+html.dark {
+  --bg-canvas: #0B1120;
+  --bg-surface: #111827;
+  --bg-elevated: #1E293B;
+  --bg-muted: #1E293B;
+  --bg-teal-soft: #0F2928;
+  --text-primary: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --border-subtle: #334155;
+  --accent-teal: #14B8A6;
+  --accent-teal-strong: #2DD4BF;
+  --accent-amber: #F59E0B;
+  --accent-amber-ink: #FDE68A;
+  --accent-amber-bg: #451A03;
+  --danger: #FCA5A5;
+}
+
+html {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+body {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-teal);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

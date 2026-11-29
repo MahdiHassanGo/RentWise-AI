@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" fill="none" role="img" aria-label="Illustrative architectural card 6: Floorplan schematic residence">
+  <rect width="480" height="320" fill="#F1F5F9"/>
+  <rect x="84" y="54" width="312" height="216" rx="8" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5"/>
+  <rect x="104" y="74" width="132" height="86" rx="4" fill="#CCFBF1" stroke="#0D9488" stroke-width="2"/>
+  <rect x="248" y="74" width="128" height="86" rx="4" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+  <rect x="104" y="172" width="176" height="78" rx="4" fill="#F8FAFC" stroke="#0F172A" stroke-width="2"/>
+  <rect x="292" y="172" width="84" height="78" rx="4" fill="#0D9488" fill-opacity="0.2" stroke="#0D9488" stroke-width="2"/>
+  <rect x="24" y="20" width="128" height="24" rx="12" fill="#0F172A"/>
+  <text x="88" y="36" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">ILLUSTRATIVE 06</text>
+</svg>

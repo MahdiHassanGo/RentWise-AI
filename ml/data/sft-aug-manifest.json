@@ -1,0 +1,20 @@
+{
+  "adapterStrategy": "Option B \u2014 Validated Cited-Text Adapter (aligns Qwen3-4B cited prose with deterministic backend verifier)",
+  "splits": {
+    "train": {
+      "file": "sft-aug-train.jsonl",
+      "rows": 1540,
+      "sha256": "1ea49752eb8817ab5ad4aa30d82cea85e7cae77f99b8e473b58999b55a36495b"
+    },
+    "validation": {
+      "file": "sft-aug-validation.jsonl",
+      "rows": 160,
+      "sha256": "52bfe45a46eb06c8cd25c55eb9a8f9842421ba5504f99b9c30c84ac565957c1a"
+    },
+    "test_holdout": {
+      "file": "sft-aug-test_holdout.jsonl",
+      "rows": 160,
+      "sha256": "233e90cded6370dd4f1fc6a81717c86426adb21ac42e09e02cf67087a3ac148f"
+    }
+  }
+}

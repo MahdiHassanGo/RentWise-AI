@@ -1,0 +1,39 @@
+# Reference QLoRA configuration for Unsloth Studio (do not use Qwen3.5 4-bit QLoRA)
+base_model: unsloth/Qwen3-4B-unsloth-bnb-4bit
+chat_template: qwen3_non_thinking
+train_on_responses_only: true
+quantization: 4bit_nf4
+compute_dtype: bfloat16 # fallback to float16 if GPU lacks bf16
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+training:
+  max_seq_length: 2048
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 8
+  effective_batch_size: 16
+  learning_rate: 2.0e-4
+  num_train_epochs: 2
+  warmup_ratio: 0.05
+  lr_scheduler_type: cosine
+  weight_decay: 0.01
+  seed: 42
+  gradient_checkpointing: true
+  logging_steps: 10
+  eval_steps: 50
+
+datasets:
+  train: data/sft-train.jsonl
+  validation: data/sft-validation.jsonl
+  held_out_test: data/sft-test.jsonl # NEVER supply to training UI

@@ -1,0 +1,106 @@
+services:
+  db:
+    image: postgres:18.4-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-rentwise}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rentwise_dev_change_me}
+      POSTGRES_DB: ${POSTGRES_DB:-rentwise_dev}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rentwise} -d ${POSTGRES_DB:-rentwise_dev}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7.4-alpine
+    profiles: ["redis", "prod"]
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    profiles: ["prod"]
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      APP_ORIGIN: ${APP_ORIGIN}
+      CORS_ORIGIN: ${CORS_ORIGIN}
+      SESSION_SECRET: ${SESSION_SECRET}
+      CSRF_SECRET: ${CSRF_SECRET}
+      ADMIN_MFA_ENCRYPTION_KEY: ${ADMIN_MFA_ENCRYPTION_KEY}
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-webhook}
+      EMAIL_WEBHOOK_URL: ${EMAIL_WEBHOOK_URL}
+      AI_MODE: live
+      LLM_PROVIDER: ${LLM_PROVIDER:-local}
+      MODEL_VARIANT: ${MODEL_VARIANT:-base}
+      LOCAL_LLM_OUTPUT_MODE: ${LOCAL_LLM_OUTPUT_MODE:-cited_text}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-local_minilm}
+      ADMIN_REQUIRE_MFA: "true"
+      ALLOW_SYNTHETIC_DEMO: "false"
+    volumes:
+      - lancedb_data:/app/backend/lancedb_data
+    networks:
+      - internal
+      - edge
+    healthcheck:
+      test: ["CMD-SHELL", "bun -e 'fetch(\"http://127.0.0.1:4000/api/v1/health/live\").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))'"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  client:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    profiles: ["prod"]
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      INTERNAL_API_URL: http://backend:4000
+      NEXT_PUBLIC_APP_NAME: "RentWise AI"
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks:
+      - edge
+    healthcheck:
+      test: ["CMD-SHELL", "bun -e 'fetch(\"http://127.0.0.1:3000/\").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))'"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+networks:
+  internal:
+    internal: true
+  edge:
+    driver: bridge
+
+volumes:
+  pgdata:
+  lancedb_data:

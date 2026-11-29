@@ -1,0 +1,38 @@
+# Dependencies & build artifacts
+node_modules/
+.next/
+.next-*/
+dist/
+dist-vercel/
+build/
+public_static/
+coverage/
+playwright-report/
+test-results/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Derived local runtime stores (reproducible via seed / vectorIndex)
+backend/lancedb_data/
+*.tsbuildinfo
+
+# ML weights / checkpoints / large local exports (never commit weights)
+ml/artifacts/
+ml/checkpoints/
+ml/exports/
+*.gguf
+*.safetensors
+*.bin
+*.pt
+
+# OS & logs
+.DS_Store
+*.log
+*.zip
+RentWiseAI-portable.zip
+*.pid
+.vercel
+client/.vercel

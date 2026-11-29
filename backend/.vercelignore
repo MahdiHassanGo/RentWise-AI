@@ -1,0 +1,8 @@
+node_modules
+.vercel
+.env
+.env.*
+lancedb_data
+dist-vercel
+public_static
+coverage

@@ -1,0 +1,698 @@
+{
+  "notice": "Synthetic deterministic regression fixtures, not independent research ground truth. Manually annotate separate semantic benchmark.",
+  "cases": [
+    {
+      "id": "FILTER-01-1",
+      "question": "Find homes in Dhanmondi with at least 1 bedrooms and a total monthly budget of BDT 25000.",
+      "filters": {
+        "neighborhood": "Dhanmondi",
+        "minBedrooms": 1,
+        "maxTotalMonthlyCost": 25000,
+        "requiredAmenities": [],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "6f92aeb2-b53c-5b6e-91b7-a5368a45d534",
+        "7ad307b0-497f-5bf5-afec-13d6b75993ae"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-01-2",
+      "question": "Find homes in Dhanmondi with at least 2 bedrooms and a total monthly budget of BDT 33500 and a lift.",
+      "filters": {
+        "neighborhood": "Dhanmondi",
+        "minBedrooms": 2,
+        "maxTotalMonthlyCost": 33500,
+        "requiredAmenities": [
+          "LIFT"
+        ],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "fafa1298-1775-544e-8811-610c07c19ad9",
+        "f8ec99f0-137f-53e1-ad9d-5616509c7481"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-01-3",
+      "question": "Find homes in Dhanmondi with at least 3 bedrooms and a total monthly budget of BDT 42000.",
+      "filters": {
+        "neighborhood": "Dhanmondi",
+        "minBedrooms": 3,
+        "maxTotalMonthlyCost": 42000,
+        "requiredAmenities": [],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "e6b24bed-f1ec-53ec-bbc4-62a4eaff056f",
+        "8e424b1c-708e-5952-b8b2-b9954b816b41"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-02-1",
+      "question": "Find homes in Uttara with at least 1 bedrooms and a total monthly budget of BDT 21000.",
+      "filters": {
+        "neighborhood": "Uttara",
+        "minBedrooms": 1,
+        "maxTotalMonthlyCost": 21000,
+        "requiredAmenities": [],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "8e50d3ad-0e6c-5751-9835-f154b21b8560",
+        "cc8e1f4d-385f-5b2f-b46c-d080824afd3f"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-02-2",
+      "question": "Find homes in Uttara with at least 2 bedrooms and a total monthly budget of BDT 28000 and a lift.",
+      "filters": {
+        "neighborhood": "Uttara",
+        "minBedrooms": 2,
+        "maxTotalMonthlyCost": 28000,
+        "requiredAmenities": [
+          "LIFT"
+        ],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "cea4e75b-7632-5c1a-b2da-96e2443a72a0",
+        "40aa3f99-5c6e-5a30-8239-02efa22e493b",
+        "f5d66a50-1485-58a4-bbac-a30722621429"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-02-3",
+      "question": "Find homes in Uttara with at least 3 bedrooms and a total monthly budget of BDT 35000.",
+      "filters": {
+        "neighborhood": "Uttara",
+        "minBedrooms": 3,
+        "maxTotalMonthlyCost": 35000,
+        "requiredAmenities": [],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "6b4275a5-7490-5b81-bc6b-f10cb3f84002",
+        "a5386430-1b7c-51c3-8cef-3bd3a70eb5ae",
+        "ec6f2984-5836-5b42-aa25-d49cb246a286"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-03-1",
+      "question": "Find homes in Mirpur with at least 1 bedrooms and a total monthly budget of BDT 16000.",
+      "filters": {
+        "neighborhood": "Mirpur",
+        "minBedrooms": 1,
+        "maxTotalMonthlyCost": 16000,
+        "requiredAmenities": [],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [],
+      "expectedAbstainIfEmpty": true
+    },
+    {
+      "id": "FILTER-03-2",
+      "question": "Find homes in Mirpur with at least 2 bedrooms and a total monthly budget of BDT 21000 and a lift.",
+      "filters": {
+        "neighborhood": "Mirpur",
+        "minBedrooms": 2,
+        "maxTotalMonthlyCost": 21000,
+        "requiredAmenities": [
+          "LIFT"
+        ],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "96d311a2-bb34-5006-a786-3af62ffd02f7"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-03-3",
+      "question": "Find homes in Mirpur with at least 3 bedrooms and a total monthly budget of BDT 26000.",
+      "filters": {
+        "neighborhood": "Mirpur",
+        "minBedrooms": 3,
+        "maxTotalMonthlyCost": 26000,
+        "requiredAmenities": [],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "142ea509-d5a8-52b8-a65a-f6483eb61967",
+        "6ed3dbe3-cab7-5531-89da-9f96071ad469"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-04-1",
+      "question": "Find homes in Mohammadpur with at least 1 bedrooms and a total monthly budget of BDT 18000.",
+      "filters": {
+        "neighborhood": "Mohammadpur",
+        "minBedrooms": 1,
+        "maxTotalMonthlyCost": 18000,
+        "requiredAmenities": [],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [],
+      "expectedAbstainIfEmpty": true
+    },
+    {
+      "id": "FILTER-04-2",
+      "question": "Find homes in Mohammadpur with at least 2 bedrooms and a total monthly budget of BDT 24000 and a lift.",
+      "filters": {
+        "neighborhood": "Mohammadpur",
+        "minBedrooms": 2,
+        "maxTotalMonthlyCost": 24000,
+        "requiredAmenities": [
+          "LIFT"
+        ],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "67446854-a08c-5bb8-92c5-e271e6e1e4bd",
+        "8f675382-9ada-5ded-9cb3-b2509b77e754",
+        "2acb0977-d53b-5f98-b7a9-0ffd601722e9"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-04-3",
+      "question": "Find homes in Mohammadpur with at least 3 bedrooms and a total monthly budget of BDT 30000.",
+      "filters": {
+        "neighborhood": "Mohammadpur",
+        "minBedrooms": 3,
+        "maxTotalMonthlyCost": 30000,
+        "requiredAmenities": [],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "3876b479-504d-5ca5-9144-3c984dfa5846",
+        "e8c37f57-0658-5cf8-b80f-f61420045185"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-05-1",
+      "question": "Find homes in Bashundhara with at least 1 bedrooms and a total monthly budget of BDT 26000.",
+      "filters": {
+        "neighborhood": "Bashundhara",
+        "minBedrooms": 1,
+        "maxTotalMonthlyCost": 26000,
+        "requiredAmenities": [],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "e6a5e57c-ebce-557b-8a93-0065b6b0f795"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-05-2",
+      "question": "Find homes in Bashundhara with at least 2 bedrooms and a total monthly budget of BDT 35000 and a lift.",
+      "filters": {
+        "neighborhood": "Bashundhara",
+        "minBedrooms": 2,
+        "maxTotalMonthlyCost": 35000,
+        "requiredAmenities": [
+          "LIFT"
+        ],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "c54179a6-0dc8-5f5a-9519-89b02549a5ff",
+        "6b2b7875-24eb-57ff-937b-5cb8a012d3b4",
+        "ff601509-38e2-5b1c-b80f-25226ce8acc0"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-05-3",
+      "question": "Find homes in Bashundhara with at least 3 bedrooms and a total monthly budget of BDT 44000.",
+      "filters": {
+        "neighborhood": "Bashundhara",
+        "minBedrooms": 3,
+        "maxTotalMonthlyCost": 44000,
+        "requiredAmenities": [],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "a4c086eb-b2b2-5a45-8b66-f19135b2af83",
+        "6b2b7875-24eb-57ff-937b-5cb8a012d3b4",
+        "55b3329a-e0e1-542c-8c7c-695e96c27886"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-06-1",
+      "question": "Find homes in Badda with at least 1 bedrooms and a total monthly budget of BDT 18000.",
+      "filters": {
+        "neighborhood": "Badda",
+        "minBedrooms": 1,
+        "maxTotalMonthlyCost": 18000,
+        "requiredAmenities": [],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "2fc3f662-00f3-5403-ba48-40d49a4b5602",
+        "3f72aa05-bb0d-5537-a341-804af2f40741"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-06-2",
+      "question": "Find homes in Badda with at least 2 bedrooms and a total monthly budget of BDT 24000 and a lift.",
+      "filters": {
+        "neighborhood": "Badda",
+        "minBedrooms": 2,
+        "maxTotalMonthlyCost": 24000,
+        "requiredAmenities": [
+          "LIFT"
+        ],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "a5150a82-d1cc-545e-a51a-76b1b9c98b00",
+        "59afe067-691b-553d-9805-6576cf2b2e59"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-06-3",
+      "question": "Find homes in Badda with at least 3 bedrooms and a total monthly budget of BDT 30000.",
+      "filters": {
+        "neighborhood": "Badda",
+        "minBedrooms": 3,
+        "maxTotalMonthlyCost": 30000,
+        "requiredAmenities": [],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "d9973747-517f-5b37-9690-ff99fa532005",
+        "014ca647-c47c-5cd5-8067-3deab6d5083b",
+        "cc9a578e-b325-5bba-9536-4b70517ebc46"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-07-1",
+      "question": "Find homes in Khilgaon with at least 1 bedrooms and a total monthly budget of BDT 16000.",
+      "filters": {
+        "neighborhood": "Khilgaon",
+        "minBedrooms": 1,
+        "maxTotalMonthlyCost": 16000,
+        "requiredAmenities": [],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "a06d67c9-7881-597a-9481-3e0a6aa05a26"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-07-2",
+      "question": "Find homes in Khilgaon with at least 2 bedrooms and a total monthly budget of BDT 21000 and a lift.",
+      "filters": {
+        "neighborhood": "Khilgaon",
+        "minBedrooms": 2,
+        "maxTotalMonthlyCost": 21000,
+        "requiredAmenities": [
+          "LIFT"
+        ],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "7a124f1c-671e-540e-a78d-82eec49b1e42",
+        "bc0fae8e-1fce-57dd-958a-589c6a47038e"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-07-3",
+      "question": "Find homes in Khilgaon with at least 3 bedrooms and a total monthly budget of BDT 26000.",
+      "filters": {
+        "neighborhood": "Khilgaon",
+        "minBedrooms": 3,
+        "maxTotalMonthlyCost": 26000,
+        "requiredAmenities": [],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "4d4b0a1b-e0dd-56f6-a7dc-c8aaea2ef236",
+        "5e3a6370-46a5-52c3-8d89-44f6fa70863a"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-08-1",
+      "question": "Find homes in Banani with at least 1 bedrooms and a total monthly budget of BDT 37000.",
+      "filters": {
+        "neighborhood": "Banani",
+        "minBedrooms": 1,
+        "maxTotalMonthlyCost": 37000,
+        "requiredAmenities": [],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "aa3c845b-4bdb-5604-b6b5-899ac2c608a7",
+        "f66eefbf-62a8-5d5d-b4ea-22d2ee09bd57"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-08-2",
+      "question": "Find homes in Banani with at least 2 bedrooms and a total monthly budget of BDT 49000 and a lift.",
+      "filters": {
+        "neighborhood": "Banani",
+        "minBedrooms": 2,
+        "maxTotalMonthlyCost": 49000,
+        "requiredAmenities": [
+          "LIFT"
+        ],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "a2d86a7b-b2e2-52d2-8586-56d554213e63",
+        "b68822f6-e10c-5f9d-90d5-281b47ce7820",
+        "1894f626-3249-5e99-8739-50fa49f81725",
+        "127b238f-1389-5c97-8df4-33321641d5d0"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-08-3",
+      "question": "Find homes in Banani with at least 3 bedrooms and a total monthly budget of BDT 61000.",
+      "filters": {
+        "neighborhood": "Banani",
+        "minBedrooms": 3,
+        "maxTotalMonthlyCost": 61000,
+        "requiredAmenities": [],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "71af6c8a-3bd4-57aa-b5a7-5253de19ff73",
+        "1894f626-3249-5e99-8739-50fa49f81725",
+        "6b003dba-f7b2-5c3a-944d-3033be064717"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-09-1",
+      "question": "Find homes in Gulshan with at least 1 bedrooms and a total monthly budget of BDT 44000.",
+      "filters": {
+        "neighborhood": "Gulshan",
+        "minBedrooms": 1,
+        "maxTotalMonthlyCost": 44000,
+        "requiredAmenities": [],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "5e110651-dbe0-576d-b825-3471cc8d1232",
+        "8a35837e-c3b0-5783-94c2-2f7db8701aa8",
+        "46ffae6a-9a72-50aa-b0ad-ac8f1d096ba5"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-09-2",
+      "question": "Find homes in Gulshan with at least 2 bedrooms and a total monthly budget of BDT 59000 and a lift.",
+      "filters": {
+        "neighborhood": "Gulshan",
+        "minBedrooms": 2,
+        "maxTotalMonthlyCost": 59000,
+        "requiredAmenities": [
+          "LIFT"
+        ],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "8a35837e-c3b0-5783-94c2-2f7db8701aa8",
+        "5f43c272-a711-5609-a71f-8ca7ce339fe2",
+        "64299586-d75a-5c89-a525-89c0625db7a5",
+        "88b16627-f84b-5e31-bb95-8dff6f016a1d"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-09-3",
+      "question": "Find homes in Gulshan with at least 3 bedrooms and a total monthly budget of BDT 73500.",
+      "filters": {
+        "neighborhood": "Gulshan",
+        "minBedrooms": 3,
+        "maxTotalMonthlyCost": 73500,
+        "requiredAmenities": [],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "4e51f28d-d1b4-5bbe-a251-c0994805e51b",
+        "64299586-d75a-5c89-a525-89c0625db7a5",
+        "07c983ff-2493-5f9f-93fe-9dedc96e3df4"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-10-1",
+      "question": "Find homes in Rampura with at least 1 bedrooms and a total monthly budget of BDT 18000.",
+      "filters": {
+        "neighborhood": "Rampura",
+        "minBedrooms": 1,
+        "maxTotalMonthlyCost": 18000,
+        "requiredAmenities": [],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "bc29e6d6-b0be-5821-ac13-b4bee88b184f",
+        "8ae17abb-70e0-5691-8fbb-0fad2377f5e5"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-10-2",
+      "question": "Find homes in Rampura with at least 2 bedrooms and a total monthly budget of BDT 24000 and a lift.",
+      "filters": {
+        "neighborhood": "Rampura",
+        "minBedrooms": 2,
+        "maxTotalMonthlyCost": 24000,
+        "requiredAmenities": [
+          "LIFT"
+        ],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "0fcb50c4-9b1f-5c84-8b13-bad1b57a7149",
+        "ac03f7fa-3c88-5435-be42-e8a927ca48df"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-10-3",
+      "question": "Find homes in Rampura with at least 3 bedrooms and a total monthly budget of BDT 30000.",
+      "filters": {
+        "neighborhood": "Rampura",
+        "minBedrooms": 3,
+        "maxTotalMonthlyCost": 30000,
+        "requiredAmenities": [],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "92e5af09-c459-5f7d-a60d-d6588a77eb38",
+        "e3dc439a-0d1f-5697-9dcc-4cbbd7f1521d"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-11-1",
+      "question": "Find homes in Lalmatia with at least 1 bedrooms and a total monthly budget of BDT 24000.",
+      "filters": {
+        "neighborhood": "Lalmatia",
+        "minBedrooms": 1,
+        "maxTotalMonthlyCost": 24000,
+        "requiredAmenities": [],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "9a71b69e-2f9e-57c3-bc84-5262a4d6a407",
+        "f5a8ee3f-be0c-5243-9324-cd5fa8326444",
+        "2d3000ba-d696-5fe1-9156-355102e87fb7"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-11-2",
+      "question": "Find homes in Lalmatia with at least 2 bedrooms and a total monthly budget of BDT 32000 and a lift.",
+      "filters": {
+        "neighborhood": "Lalmatia",
+        "minBedrooms": 2,
+        "maxTotalMonthlyCost": 32000,
+        "requiredAmenities": [
+          "LIFT"
+        ],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "7a6f565e-58b3-5b5e-9b49-aeeb3ab4beb3",
+        "f485f994-a683-5bda-81e2-5c978ca071ae",
+        "2d3000ba-d696-5fe1-9156-355102e87fb7"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-11-3",
+      "question": "Find homes in Lalmatia with at least 3 bedrooms and a total monthly budget of BDT 40000.",
+      "filters": {
+        "neighborhood": "Lalmatia",
+        "minBedrooms": 3,
+        "maxTotalMonthlyCost": 40000,
+        "requiredAmenities": [],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "e54df60c-8077-5ff2-9177-2def5eb29503",
+        "f485f994-a683-5bda-81e2-5c978ca071ae",
+        "40210374-a463-5072-8404-3c9658a4c9a8"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-12-1",
+      "question": "Find homes in Tejgaon with at least 1 bedrooms and a total monthly budget of BDT 22000.",
+      "filters": {
+        "neighborhood": "Tejgaon",
+        "minBedrooms": 1,
+        "maxTotalMonthlyCost": 22000,
+        "requiredAmenities": [],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "79f04eb6-85aa-5fd0-9369-c67940c2f066"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-12-2",
+      "question": "Find homes in Tejgaon with at least 2 bedrooms and a total monthly budget of BDT 29500 and a lift.",
+      "filters": {
+        "neighborhood": "Tejgaon",
+        "minBedrooms": 2,
+        "maxTotalMonthlyCost": 29500,
+        "requiredAmenities": [
+          "LIFT"
+        ],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "15cb6c9d-157b-5d37-a9eb-e00b4994a90f",
+        "53544bf9-6a75-5ba7-86de-6014019d4cc9",
+        "42e01848-0710-5b30-8e25-9cdf108ff9bb",
+        "515a4bcf-57c0-5170-90d7-84922c0ae568",
+        "80aca8fd-1209-5740-a46f-335ec44b26fe"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "FILTER-12-3",
+      "question": "Find homes in Tejgaon with at least 3 bedrooms and a total monthly budget of BDT 37000.",
+      "filters": {
+        "neighborhood": "Tejgaon",
+        "minBedrooms": 3,
+        "maxTotalMonthlyCost": 37000,
+        "requiredAmenities": [],
+        "status": "AVAILABLE"
+      },
+      "expectedEligiblePropertyIds": [
+        "42e01848-0710-5b30-8e25-9cdf108ff9bb",
+        "515a4bcf-57c0-5170-90d7-84922c0ae568"
+      ],
+      "expectedAbstainIfEmpty": false
+    },
+    {
+      "id": "COST-dhanmondi-001",
+      "question": "What is the estimated total monthly cost and move-in cost for Urban Nest 001?",
+      "propertyId": "58a9af97-8c80-5449-be1b-4087e91ea7e7",
+      "expectedTotalMonthlyCost": 12500,
+      "expectedMoveInCost": 21500
+    },
+    {
+      "id": "COST-uttara-011",
+      "question": "What is the estimated total monthly cost and move-in cost for Urban Nest 011?",
+      "propertyId": "c0d7ab69-6794-599d-92bf-06b83447354b",
+      "expectedTotalMonthlyCost": 15500,
+      "expectedMoveInCost": 23500
+    },
+    {
+      "id": "COST-mirpur-021",
+      "question": "What is the estimated total monthly cost and move-in cost for Urban Nest 021?",
+      "propertyId": "22dd95b9-8186-5387-b7ba-979f2a2c60a8",
+      "expectedTotalMonthlyCost": 14000,
+      "expectedMoveInCost": 19000
+    },
+    {
+      "id": "COST-mohammadpur-031",
+      "question": "What is the estimated total monthly cost and move-in cost for Urban Nest 031?",
+      "propertyId": "41b29208-2d16-523e-ac0b-ad6943c20012",
+      "expectedTotalMonthlyCost": 10000,
+      "expectedMoveInCost": 15500
+    },
+    {
+      "id": "COST-bashundhara-041",
+      "question": "What is the estimated total monthly cost and move-in cost for Urban Nest 041?",
+      "propertyId": "a4ef4949-2bdd-599d-8996-5e27ab48d71e",
+      "expectedTotalMonthlyCost": 14500,
+      "expectedMoveInCost": 22000
+    },
+    {
+      "id": "COST-badda-051",
+      "question": "What is the estimated total monthly cost and move-in cost for Urban Nest 051?",
+      "propertyId": "e2c00953-6250-53de-af9b-8f5c3a5bcd64",
+      "expectedTotalMonthlyCost": 14500,
+      "expectedMoveInCost": 18500
+    },
+    {
+      "id": "COST-khilgaon-061",
+      "question": "What is the estimated total monthly cost and move-in cost for Urban Nest 061?",
+      "propertyId": "0f5e03e3-ce3d-5948-81fa-3fddfe8fde88",
+      "expectedTotalMonthlyCost": 12500,
+      "expectedMoveInCost": 19500
+    },
+    {
+      "id": "COST-banani-071",
+      "question": "What is the estimated total monthly cost and move-in cost for Urban Nest 071?",
+      "propertyId": "deac4dcf-486c-557c-8cf4-b04a0782a920",
+      "expectedTotalMonthlyCost": 20500,
+      "expectedMoveInCost": 34500
+    },
+    {
+      "id": "COST-gulshan-081",
+      "question": "What is the estimated total monthly cost and move-in cost for Urban Nest 081?",
+      "propertyId": "ad2027fe-3f4b-514b-9082-713027f0220d",
+      "expectedTotalMonthlyCost": 24000,
+      "expectedMoveInCost": 41500
+    },
+    {
+      "id": "COST-rampura-091",
+      "question": "What is the estimated total monthly cost and move-in cost for Urban Nest 091?",
+      "propertyId": "d002f9e6-711a-52ab-8e5d-70b7384307c2",
+      "expectedTotalMonthlyCost": 13500,
+      "expectedMoveInCost": 17000
+    },
+    {
+      "id": "COST-lalmatia-101",
+      "question": "What is the estimated total monthly cost and move-in cost for Urban Nest 101?",
+      "propertyId": "75b4d317-a64e-5f2c-8724-fe4141a07bfc",
+      "expectedTotalMonthlyCost": 16000,
+      "expectedMoveInCost": 22000
+    },
+    {
+      "id": "COST-tejgaon-111",
+      "question": "What is the estimated total monthly cost and move-in cost for Urban Nest 111?",
+      "propertyId": "933c4ef7-a3b1-5029-8fba-c4c40823c93c",
+      "expectedTotalMonthlyCost": 12500,
+      "expectedMoveInCost": 19500
+    }
+  ]
+}

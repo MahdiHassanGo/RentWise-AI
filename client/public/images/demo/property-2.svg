@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" fill="none" role="img" aria-label="Illustrative architectural card 2: Multi-balcony residence">
+  <rect width="480" height="320" fill="#F8FAFC"/>
+  <rect x="92" y="44" width="296" height="236" rx="12" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5"/>
+  <rect x="116" y="72" width="110" height="52" rx="5" fill="#CCFBF1" stroke="#0D9488" stroke-width="2"/>
+  <rect x="254" y="72" width="110" height="52" rx="5" fill="#CCFBF1" stroke="#0D9488" stroke-width="2"/>
+  <rect x="104" y="136" width="272" height="14" rx="4" fill="#0D9488"/>
+  <rect x="116" y="166" width="110" height="52" rx="5" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+  <rect x="254" y="166" width="110" height="52" rx="5" fill="#CCFBF1" stroke="#0D9488" stroke-width="2"/>
+  <rect x="206" y="232" width="68" height="48" rx="4" fill="#0F172A"/>
+  <rect x="24" y="20" width="128" height="24" rx="12" fill="#0F172A"/>
+  <text x="88" y="36" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">ILLUSTRATIVE 02</text>
+</svg>

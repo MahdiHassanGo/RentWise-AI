@@ -1,0 +1,232 @@
+openapi: 3.1.0
+info:
+  title: RentWise AI API
+  version: 1.0.0
+  description: Evidence-grounded rental property decision assistant API (/api/v1).
+servers:
+  - url: /api/v1
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: rw_session
+    csrfHeader:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, requestId]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            requestId: { type: string }
+            fields:
+              type: object
+              additionalProperties: { type: string }
+    SSEEvent:
+      description: Typed Server-Sent Event frame emitted by POST /chat/sessions/{id}/messages
+      type: object
+      required: [event, index, data]
+      properties:
+        event:
+          type: string
+          enum: [meta, sources, text, done, error]
+        index:
+          type: integer
+          minimum: 0
+        data:
+          type: object
+paths:
+  /health/live:
+    get:
+      summary: Liveness probe
+      responses:
+        '200': { description: Process alive }
+  /health/ready:
+    get:
+      summary: Readiness probe (checks PostgreSQL connectivity)
+      responses:
+        '200': { description: Ready }
+        '503': { description: Dependency unavailable }
+  /auth/csrf:
+    get:
+      summary: Issue or return CSRF token bound to session/pre-auth cookie
+      responses:
+        '200': { description: CSRF token issued }
+  /auth/register:
+    post:
+      summary: Register a new user account
+      responses:
+        '201': { description: Registered (verification token emitted to mail sink in dev) }
+        '409': { description: Uniform conflict/registration response }
+  /auth/login:
+    post:
+      summary: Sign in with email and password (and optional TOTP code for admin)
+      responses:
+        '200': { description: Authenticated }
+        '401': { description: Invalid credentials }
+        '429': { description: Rate limited }
+  /auth/logout:
+    post:
+      summary: Revoke current server-side session
+      responses:
+        '200': { description: Logged out }
+  /auth/me:
+    get:
+      summary: Current authenticated user profile DTO
+      responses:
+        '200': { description: Authenticated user }
+        '401': { description: Unauthenticated }
+  /auth/verify-email:
+    post:
+      summary: Verify email using single-use token
+      responses:
+        '200': { description: Verified }
+  /auth/password-reset/request:
+    post:
+      summary: Request single-use password reset token (uniform response)
+      responses:
+        '200': { description: Request accepted }
+  /auth/password-reset/confirm:
+    post:
+      summary: Confirm password reset and revoke all sessions
+      responses:
+        '200': { description: Password updated }
+  /properties:
+    get:
+      summary: Search, filter, sort, and paginate published properties
+      responses:
+        '200': { description: Paginated property DTO list }
+  /properties/compare:
+    get:
+      summary: Compare 2-4 authorized published properties with deterministic costs and preference scores
+      parameters:
+        - in: query
+          name: ids
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Comparison matrix }
+  /properties/{id}:
+    get:
+      summary: Get single published property detail with deterministic cost breakdown
+      responses:
+        '200': { description: Property detail }
+        '404': { description: Not found }
+  /properties/{id}/reviews:
+    get:
+      summary: List approved reviews for a published property
+      responses:
+        '200': { description: Approved reviews and SQL rating aggregate }
+    post:
+      summary: Submit a review (requires authenticated verified user; enters PENDING moderation)
+      responses:
+        '201': { description: Review queued for moderation }
+  /properties/{id}/summary:
+    get:
+      summary: Read cached review summary (does not trigger generation)
+      responses:
+        '200': { description: Cached summary or pending/unavailable status }
+  /properties/{id}/summary/refresh:
+    post:
+      summary: Authenticated throttled trigger to regenerate review summary with singleflight lock
+      responses:
+        '200': { description: Summary refreshed }
+  /favorites:
+    get:
+      summary: List current user's favorited properties
+      responses:
+        '200': { description: Favorites list }
+    post:
+      summary: Add property to favorites
+      responses:
+        '201': { description: Favorited }
+  /favorites/{propertyId}:
+    delete:
+      summary: Remove property from favorites
+      responses:
+        '200': { description: Removed }
+  /chat/sessions:
+    get:
+      summary: List owner-scoped chat sessions
+      responses:
+        '200': { description: Chat sessions }
+    post:
+      summary: Create a new owner-scoped chat session
+      responses:
+        '201': { description: Session created }
+  /chat/sessions/{id}:
+    get:
+      summary: Get chat session metadata (404 if not owned)
+      responses:
+        '200': { description: Chat session }
+    delete:
+      summary: Delete owner-scoped chat session and messages
+      responses:
+        '200': { description: Deleted }
+  /chat/sessions/{id}/messages:
+    get:
+      summary: List messages for owner-scoped chat session
+      responses:
+        '200': { description: Messages }
+    post:
+      summary: Send message and receive buffered validated SSE response stream
+      description: Requires X-CSRF-Token, Idempotency-Key UUID, and session ownership. Emits monotonic indexed events meta -> sources -> text* -> done | error.
+      responses:
+        '200':
+          description: text/event-stream buffered validated response
+          content:
+            text/event-stream:
+              schema:
+                $ref: '#/components/schemas/SSEEvent'
+  /account:
+    delete:
+      summary: Delete authenticated user account (requires password reauthentication + CSRF)
+      responses:
+        '200': { description: Account deleted }
+  /admin/properties:
+    get:
+      summary: List all properties including drafts (Admin + MFA)
+      responses:
+        '200': { description: Admin property list }
+    post:
+      summary: Create property and enqueue outbox index job (Admin + MFA)
+      responses:
+        '201': { description: Property created }
+  /admin/properties/{id}:
+    patch:
+      summary: Update property or publish/unpublish status (Admin + MFA)
+      responses:
+        '200': { description: Property updated }
+  /admin/reviews:
+    get:
+      summary: List reviews by moderation status (Admin + MFA)
+      responses:
+        '200': { description: Reviews }
+  /admin/reviews/{id}/moderation:
+    post:
+      summary: Approve or reject review and invalidate cached summary (Admin + MFA)
+      responses:
+        '200': { description: Moderation applied }
+  /admin/index-jobs:
+    get:
+      summary: List vector indexing outbox jobs (Admin + MFA)
+      responses:
+        '200': { description: Index jobs }
+  /admin/index-jobs/retry:
+    post:
+      summary: Retry failed/pending vector index jobs (Admin + MFA)
+      responses:
+        '200': { description: Retry triggered }
+  /admin/audit:
+    get:
+      summary: List paginated security and domain audit events (Admin + MFA)
+      responses:
+        '200': { description: Audit events }

@@ -62,10 +62,15 @@ function stripUnsafeHtmlAndLinks(
   return { cleaned, hadUnsafeUrl };
 }
 
+function normalizeNumericWhitespace(text: string): string {
+  return text.replace(/(\d)[\u00A0\u2007\u202F](?=\d)/g, '$1').replace(/[\u00A0\u2007\u202F]/g, ' ');
+}
+
 function extractCurrencyMentions(line: string): Array<{ amount: number; context: string }> {
   const results: Array<{ amount: number; context: string }> = [];
+  const normalized = normalizeNumericWhitespace(line);
   const regex = /(.{0,32})(?:BDT|Tk\.?)\s*([\d,]+)/gi;
-  for (const m of line.matchAll(regex)) {
+  for (const m of normalized.matchAll(regex)) {
     const numStr = m[2];
     if (!numStr) continue;
     const amount = Number(numStr.replace(/,/g, ''));
@@ -198,31 +203,49 @@ export function inspectOutputGrounding(params: {
     issues.push('Unverified or unsafe URL removed from output');
   }
 
-  // 5. Property-specific & field-specific numeric verification per line
-  const lines = cleaned.split(/\n+/);
-  for (const line of lines) {
-    const currencyMentions = extractCurrencyMentions(line);
-    if (currencyMentions.length === 0) continue;
+  // 5. Property-specific & field-specific numeric verification per line (carrying section context to indented sub-bullets)
+  const lines = cleaned.split('\n');
+  let activeSectionProps: EvidencePropertyRecord[] = [];
+  for (const rawLine of lines) {
+    if (!rawLine.trim()) {
+      activeSectionProps = [];
+      continue;
+    }
 
-    // Identify properties referenced on this line via [P#] or property title
-    const lineTags = Array.from(line.matchAll(/\[(P\d+)\]/g))
+    const lineTags = Array.from(rawLine.matchAll(/\[(P\d+)\]/g))
       .map((m) => m[1]!)
       .filter((id) => propByEvidence.has(id));
 
-    const matchedProps: EvidencePropertyRecord[] = lineTags.map((id) => propByEvidence.get(id)!);
-    if (matchedProps.length === 0) {
+    const explicitProps: EvidencePropertyRecord[] = lineTags.map((id) => propByEvidence.get(id)!);
+    if (explicitProps.length === 0) {
       for (const p of params.properties) {
-        if (line.toLowerCase().includes(p.title.toLowerCase())) {
-          matchedProps.push(p);
+        if (rawLine.toLowerCase().includes(p.title.toLowerCase())) {
+          explicitProps.push(p);
         }
       }
     }
-    if (matchedProps.length === 0 && params.properties.length === 1 && params.properties[0]) {
-      matchedProps.push(params.properties[0]);
+
+    const isIndentedSubItem = /^\s{2,}(?:[-*]|\d+\.)?\s*\S/.test(rawLine);
+    if (explicitProps.length > 0) {
+      activeSectionProps = explicitProps;
+    } else if (!isIndentedSubItem) {
+      activeSectionProps = [];
     }
 
+    const currencyMentions = extractCurrencyMentions(rawLine);
+    if (currencyMentions.length === 0) continue;
+
+    const matchedProps: EvidencePropertyRecord[] =
+      explicitProps.length > 0
+        ? explicitProps
+        : isIndentedSubItem && activeSectionProps.length > 0
+          ? activeSectionProps
+          : params.properties.length === 1 && params.properties[0]
+            ? [params.properties[0]]
+            : [];
+
     if (matchedProps.length === 0) {
-      issues.push(`Price claim without cited property reference: "${line.slice(0, 80)}"`);
+      issues.push(`Price claim without cited property reference: "${rawLine.slice(0, 80)}"`);
       continue;
     }
 

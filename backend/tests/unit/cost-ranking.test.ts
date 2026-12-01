@@ -1,11 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { computePropertyCosts, formatMoneyMinorUnits } from '../../src/services/cost';
+import { extractQueryIntent } from '../../src/llm/tools';
+import { verifyAndGroundChatOutput } from '../../src/llm/verification/verifier';
+import { computePropertyCosts } from '../../src/services/cost';
 import {
   computeBayesianRatingNormalized,
   rankProperties,
   scorePropertyPreferences,
 } from '../../src/services/ranking';
-import { generateBase32Secret, generateTotpCode, verifyTotpCode } from '../../src/utils/totp';
+import {
+  generateBase32Secret,
+  generateTotpCode,
+  verifyTotpCode,
+  verifyTotpCodeWithStep,
+} from '../../src/utils/totp';
 
 describe('computePropertyCosts', () => {
   it('computes deterministic monthly and move-in totals in integer minor units', () => {
@@ -22,7 +29,6 @@ describe('computePropertyCosts', () => {
     expect(result.isIncompleteMonthlyEstimate).toBe(false);
     expect(result.isIncompleteMoveInEstimate).toBe(false);
     expect(result.missingCostFields).toEqual([]);
-    expect(formatMoneyMinorUnits(result.totalMonthlyCost, 'BDT')).toBe('BDT 30,000');
   });
 
   it('returns null totals and flags incomplete estimates instead of coercing null to zero', () => {
@@ -119,12 +125,105 @@ describe('rankProperties', () => {
 });
 
 describe('TOTP utility', () => {
-  it('generates and verifies 6-digit RFC 6238 codes', () => {
+  it('generates and verifies 6-digit RFC 6238 codes with step number', () => {
     const secret = generateBase32Secret();
     const now = Date.now();
     const code = generateTotpCode(secret, now);
     expect(code).toMatch(/^\d{6}$/);
     expect(verifyTotpCode(secret, code, now)).toBe(true);
+    expect(verifyTotpCodeWithStep(secret, code, now)).toEqual({
+      valid: true,
+      step: Math.floor(now / 30_000),
+    });
     expect(verifyTotpCode(secret, '000000', now)).toBe(false);
+  });
+});
+
+describe('RAG intent parsing and verifier', () => {
+  it('parses k-shorthand budgets, word bedrooms, and custom neighborhoods', () => {
+    const intent = extractQueryIntent('Two bedroom flat in Baridhara DOHS under 35k BDT', [
+      'Dhanmondi',
+      'Baridhara DOHS',
+    ]);
+    expect(intent.neighborhood).toBe('Baridhara DOHS');
+    expect(intent.minBedrooms).toBe(2);
+    expect(intent.maxTotalMonthlyCostMajor).toBe(35000);
+  });
+
+  it('normalizes Unicode thin spaces and carries [P#] citations to indented sub-bullets', () => {
+    const verified = verifyAndGroundChatOutput({
+      rawOutput: {
+        answerMarkdown:
+          '- **Maple House** [P1]\n  - Est. monthly: BDT 22\u202f500\n  - Base rent: BDT 18\u202f000',
+        recommendations: [
+          {
+            propertyId: '11111111-1111-4111-8111-111111111111',
+            reasons: ['Fits budget'],
+            evidenceIds: ['P1'],
+          },
+        ],
+        citations: [{ evidenceId: 'P1' }],
+        uncertainty: [],
+        noMatch: false,
+      },
+      properties: [
+        {
+          evidenceId: 'P1',
+          propertyId: '11111111-1111-4111-8111-111111111111',
+          slug: 'maple-house',
+          title: 'Maple House',
+          neighborhood: 'Mohammadpur',
+          status: 'AVAILABLE',
+          eligibleForRecommendation: true,
+          constraintFailureReasons: [],
+          bedrooms: 2,
+          bathrooms: 1,
+          areaSqft: 800,
+          furnishing: 'UNFURNISHED',
+          amenities: ['WATER_SUPPLY'],
+          petsAllowed: false,
+          currency: 'BDT',
+          monthlyRentMajor: 18000,
+          serviceChargeMajor: 2500,
+          utilitiesMajor: 2000,
+          totalMonthlyMajor: 22500,
+          depositMajor: 36000,
+          oneTimeFeeMajor: 500,
+          moveInMajor: 57000,
+          imageUrl: '/images/demo/property-1.svg',
+          isSynthetic: true,
+        },
+        {
+          evidenceId: 'P2',
+          propertyId: '22222222-2222-4222-8222-222222222222',
+          slug: 'oak-flat',
+          title: 'Oak Flat',
+          neighborhood: 'Uttara',
+          status: 'AVAILABLE',
+          eligibleForRecommendation: true,
+          constraintFailureReasons: [],
+          bedrooms: 2,
+          bathrooms: 1,
+          areaSqft: 900,
+          furnishing: 'UNFURNISHED',
+          amenities: ['WATER_SUPPLY'],
+          petsAllowed: false,
+          currency: 'BDT',
+          monthlyRentMajor: 25000,
+          serviceChargeMajor: 3000,
+          utilitiesMajor: 2000,
+          totalMonthlyMajor: 30000,
+          depositMajor: 50000,
+          oneTimeFeeMajor: 0,
+          moveInMajor: 78000,
+          imageUrl: '/images/demo/property-2.svg',
+          isSynthetic: true,
+        },
+      ],
+      reviews: [],
+      webResults: [],
+    });
+    expect(verified.verifierFallbackUsed).toBe(false);
+    expect(verified.verificationIssues).toEqual([]);
   });
 });

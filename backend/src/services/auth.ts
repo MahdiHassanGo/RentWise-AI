@@ -13,7 +13,8 @@ import {
   verifyPassword,
 } from '../utils/crypto';
 import { conflict, forbidden, unauthorized } from '../utils/errors';
-import { buildOtpAuthUri, generateBase32Secret, verifyTotpCode } from '../utils/totp';
+import { buildOtpAuthUri, generateBase32Secret, verifyTotpCodeWithStep } from '../utils/totp';
+import { getRedisClient } from '../middleware/rateLimit';
 import {
   ABSOLUTE_SESSION_MS,
   getSessionCookieName,
@@ -97,9 +98,9 @@ export async function registerUser(params: {
     throw conflict('An account with this email already exists');
   }
 
+  const emailDisabled = getEnv().EMAIL_PROVIDER === 'disabled';
   const passwordHash = await hashPassword(params.password);
-  const rawVerifyToken = generateOpaqueToken(32);
-  const verifyHash = sha256Hex(rawVerifyToken);
+  const rawVerifyToken = emailDisabled ? '' : generateOpaqueToken(32);
 
   const user = await prisma.$transaction(async (tx) => {
     const created = await tx.user.create({
@@ -109,16 +110,19 @@ export async function registerUser(params: {
         displayName: params.displayName,
         role: 'USER',
         status: 'ACTIVE',
+        ...(emailDisabled ? { emailVerifiedAt: new Date() } : {}),
       },
     });
-    await tx.authToken.create({
-      data: {
-        userId: created.id,
-        purpose: 'EMAIL_VERIFY',
-        tokenHash: verifyHash,
-        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
-      },
-    });
+    if (!emailDisabled) {
+      await tx.authToken.create({
+        data: {
+          userId: created.id,
+          purpose: 'EMAIL_VERIFY',
+          tokenHash: sha256Hex(rawVerifyToken),
+          expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+        },
+      });
+    }
     await recordAuditEvent(
       {
         actorUserId: created.id,
@@ -134,14 +138,72 @@ export async function registerUser(params: {
     return created;
   });
 
-  emitDevMail({
-    toEmail: normalizedEmail,
-    purpose: 'EMAIL_VERIFY',
-    token: rawVerifyToken,
-    createdAt: new Date().toISOString(),
-  });
+  if (!emailDisabled) {
+    emitDevMail({
+      toEmail: normalizedEmail,
+      purpose: 'EMAIL_VERIFY',
+      token: rawVerifyToken,
+      createdAt: new Date().toISOString(),
+    });
+  }
 
   return { user: toUserDTO(user) };
+}
+
+const pendingTotpSecrets = new Map<string, { encrypted: string; expiresAt: number }>();
+const usedTotpSteps = new Map<string, number>();
+
+async function consumeTotpStep(userId: string, step: number): Promise<boolean> {
+  const key = `rw:totp_used:${userId}:${step}`;
+  const redis = getRedisClient();
+  if (redis) {
+    try {
+      const ok = await redis.set(key, '1', 'EX', 120, 'NX');
+      return ok === 'OK';
+    } catch {
+      // Fall through to in-memory check on transient Redis issue
+    }
+  }
+  const now = Date.now();
+  for (const [k, exp] of usedTotpSteps) {
+    if (exp <= now) usedTotpSteps.delete(k);
+  }
+  if (usedTotpSteps.has(key)) return false;
+  usedTotpSteps.set(key, now + 120_000);
+  return true;
+}
+
+async function storePendingTotpSecret(userId: string, encrypted: string): Promise<void> {
+  const redis = getRedisClient();
+  if (redis) {
+    try {
+      await redis.set(`rw:mfa_pending:${userId}`, encrypted, 'EX', 600);
+      return;
+    } catch {
+      // Fall through to in-memory store
+    }
+  }
+  pendingTotpSecrets.set(userId, { encrypted, expiresAt: Date.now() + 600_000 });
+}
+
+async function takePendingTotpSecret(userId: string): Promise<string | null> {
+  const redis = getRedisClient();
+  if (redis) {
+    try {
+      const key = `rw:mfa_pending:${userId}`;
+      const val = await redis.get(key);
+      if (val) {
+        await redis.del(key);
+        return val;
+      }
+    } catch {
+      // Fall through to in-memory store
+    }
+  }
+  const entry = pendingTotpSecrets.get(userId);
+  if (!entry) return null;
+  pendingTotpSecrets.delete(userId);
+  return entry.expiresAt > Date.now() ? entry.encrypted : null;
 }
 
 export async function loginUser(
@@ -179,7 +241,12 @@ export async function loginUser(
       throw forbidden('Administrator MFA enrollment required');
     }
     const secret = decryptSecret(user.totpSecretEncrypted, env.ADMIN_MFA_ENCRYPTION_KEY);
-    if (!params.totpCode || !verifyTotpCode(secret, params.totpCode)) {
+    const totpCheck = params.totpCode ? verifyTotpCodeWithStep(secret, params.totpCode) : null;
+    const stepAccepted =
+      totpCheck?.valid && totpCheck.step !== null
+        ? await consumeTotpStep(user.id, totpCheck.step)
+        : false;
+    if (!stepAccepted) {
       await recordAuditEvent({
         actorUserId: user.id,
         actorRole: user.role,
@@ -400,10 +467,8 @@ export async function enrollAdminTotp(userId: string): Promise<{ otpauthUri: str
   }
   const secret = generateBase32Secret();
   const encrypted = encryptSecret(secret, env.ADMIN_MFA_ENCRYPTION_KEY);
-  await prisma.user.update({
-    where: { id: userId },
-    data: { totpSecretEncrypted: encrypted, totpEnabled: false },
-  });
+  // Keep any active MFA secret intact until the new authenticator code is confirmed
+  await storePendingTotpSecret(userId, encrypted);
   return {
     secret,
     otpauthUri: buildOtpAuthUri(user.email, secret),
@@ -417,16 +482,23 @@ export async function confirmAdminTotpEnrollment(
 ): Promise<void> {
   const env = getEnv();
   const user = await prisma.user.findUnique({ where: { id: userId } });
-  if (!user || user.role !== 'ADMIN' || !user.totpSecretEncrypted) {
+  if (!user || user.role !== 'ADMIN') {
     throw forbidden('Admin MFA setup not initialized');
   }
-  const secret = decryptSecret(user.totpSecretEncrypted, env.ADMIN_MFA_ENCRYPTION_KEY);
-  if (!verifyTotpCode(secret, totpCode)) {
+  const encryptedSecret = (await takePendingTotpSecret(userId)) ?? user.totpSecretEncrypted;
+  if (!encryptedSecret) {
+    throw forbidden('Admin MFA setup not initialized');
+  }
+  const secret = decryptSecret(encryptedSecret, env.ADMIN_MFA_ENCRYPTION_KEY);
+  const totpCheck = verifyTotpCodeWithStep(secret, totpCode);
+  if (!totpCheck.valid || totpCheck.step === null || !(await consumeTotpStep(userId, totpCheck.step))) {
+    // Preserve pending secret on failed code entry so user can retry within TTL
+    await storePendingTotpSecret(userId, encryptedSecret);
     throw unauthorized('Invalid TOTP code');
   }
   await prisma.user.update({
     where: { id: userId },
-    data: { totpEnabled: true },
+    data: { totpSecretEncrypted: encryptedSecret, totpEnabled: true },
   });
   await recordAuditEvent({
     actorUserId: userId,

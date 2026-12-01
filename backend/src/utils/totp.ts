@@ -54,21 +54,32 @@ export function generateTotpCode(secret: string, timestampMs = Date.now(), stepS
   return String(binary % 1_000_000).padStart(6, '0');
 }
 
+export function verifyTotpCodeWithStep(
+  secret: string,
+  code: string,
+  timestampMs = Date.now(),
+  windowSteps = 1,
+): { valid: boolean; step: number | null } {
+  if (!/^\d{6}$/.test(code)) return { valid: false, step: null };
+  const stepMs = 30_000;
+  const baseStep = Math.floor(timestampMs / stepMs);
+  for (let delta = -windowSteps; delta <= windowSteps; delta += 1) {
+    const step = baseStep + delta;
+    const expected = generateTotpCode(secret, step * stepMs);
+    if (timingSafeEqual(Buffer.from(expected, 'utf8'), Buffer.from(code, 'utf8'))) {
+      return { valid: true, step };
+    }
+  }
+  return { valid: false, step: null };
+}
+
 export function verifyTotpCode(
   secret: string,
   code: string,
   timestampMs = Date.now(),
   windowSteps = 1,
 ): boolean {
-  if (!/^\d{6}$/.test(code)) return false;
-  const stepMs = 30_000;
-  for (let delta = -windowSteps; delta <= windowSteps; delta += 1) {
-    const expected = generateTotpCode(secret, timestampMs + delta * stepMs);
-    if (timingSafeEqual(Buffer.from(expected, 'utf8'), Buffer.from(code, 'utf8'))) {
-      return true;
-    }
-  }
-  return false;
+  return verifyTotpCodeWithStep(secret, code, timestampMs, windowSteps).valid;
 }
 
 export function buildOtpAuthUri(email: string, secret: string, issuer = 'RentWise AI'): string {

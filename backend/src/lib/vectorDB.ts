@@ -185,7 +185,8 @@ export async function searchPublicVectorIndex(params: {
   const table = await db.openTable(VECTOR_TABLE_NAME);
   const queryVec = await embeddings.embedText(params.queryText, params.signal);
   const topK = params.topK ?? 5;
-  const boundedPool = Math.min(500, Math.max(manifest.docCount, topK * 8, 50));
+  // shortcut: caps unfiltered LanceDB pool at 5000, add a scalar index + prefilter if catalog exceeds 5000
+  const boundedPool = Math.min(5000, Math.max(manifest.docCount, topK * 8, 50));
 
   const rows = await table
     .vectorSearch(queryVec)

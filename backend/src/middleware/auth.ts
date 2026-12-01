@@ -79,12 +79,16 @@ export async function attachSessionMiddleware(
       return;
     }
 
-    // Slide idle window forward (capped by absolute expiresAt)
-    const nextIdle = new Date(Math.min(now.getTime() + IDLE_TIMEOUT_MS, session.expiresAt.getTime()));
-    await prisma.session.update({
-      where: { id: session.id },
-      data: { lastSeenAt: now, idleExpiresAt: nextIdle },
-    });
+    // Slide idle window at most once per minute to avoid write churn on concurrent GETs
+    if (now.getTime() - session.lastSeenAt.getTime() >= 60_000) {
+      const nextIdle = new Date(
+        Math.min(now.getTime() + IDLE_TIMEOUT_MS, session.expiresAt.getTime()),
+      );
+      await prisma.session.update({
+        where: { id: session.id },
+        data: { lastSeenAt: now, idleExpiresAt: nextIdle },
+      });
+    }
 
     req.auth = {
       userId: session.user.id,

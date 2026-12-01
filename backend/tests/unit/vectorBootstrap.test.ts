@@ -156,4 +156,37 @@ describe('ensurePublicVectorIndexReady', () => {
     expect(loader).toHaveBeenCalledTimes(1);
     expect(markJobs).toHaveBeenCalledTimes(1);
   });
+
+  it('rebuilds when existing manifest is flagged stale by DB freshness check', async () => {
+    const dbDir = createTempDir();
+    const embeddings = new MockEmbeddingsProvider(384);
+    writeFileSync(
+      join(dbDir, 'manifest.json'),
+      JSON.stringify({
+        schemaVersion: VECTOR_SCHEMA_VERSION,
+        embeddingProvider: embeddings.name,
+        embeddingModel: embeddings.model,
+        embeddingDimensions: embeddings.dimensions,
+        calibratedThreshold: 0.1,
+        metric: 'cosine',
+        docCount: 1,
+        indexedAt: new Date(Date.now() - 60_000).toISOString(),
+      }),
+      'utf-8',
+    );
+    const loader = vi.fn(async () => [makeSampleProperty()]);
+    const markJobs = vi.fn(async () => undefined);
+
+    const res = await ensurePublicVectorIndexReady({
+      dbDir,
+      embeddings,
+      isIndexStale: async () => true,
+      loadPublicProperties: loader,
+      markIndexJobsSucceeded: markJobs,
+    });
+
+    expect(res).toEqual({ status: 'rebuilt', docCount: 1 });
+    expect(loader).toHaveBeenCalledTimes(1);
+    expect(markJobs).toHaveBeenCalledTimes(1);
+  });
 });

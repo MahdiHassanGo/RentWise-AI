@@ -159,61 +159,116 @@ async function getApprovedReviewStatsMap(
   return statsMap;
 }
 
+function buildPublicSqlWhere(params: Omit<PropertyFilterParams, 'sort' | 'page' | 'limit'>): Prisma.Sql {
+  const allowedStatuses: PropertyStatus[] =
+    params.status === 'ALL' ? ['AVAILABLE', 'UNAVAILABLE'] : [params.status];
+
+  const conditions: Prisma.Sql[] = [
+    Prisma.sql`p."status"::text IN (${Prisma.join(allowedStatuses)})`,
+  ];
+
+  if (params.q) {
+    const pattern = `%${params.q}%`;
+    conditions.push(
+      Prisma.sql`(p."title" ILIKE ${pattern} OR p."neighborhood" ILIKE ${pattern} OR p."description" ILIKE ${pattern})`,
+    );
+  }
+  if (params.neighborhood) {
+    conditions.push(Prisma.sql`LOWER(p."neighborhood") = LOWER(${params.neighborhood})`);
+  }
+  if (params.propertyType) {
+    conditions.push(Prisma.sql`p."propertyType"::text = ${params.propertyType}`);
+  }
+  if (params.furnishing) {
+    conditions.push(Prisma.sql`p."furnishing"::text = ${params.furnishing}`);
+  }
+  if (params.minBedrooms !== undefined) {
+    conditions.push(Prisma.sql`p."bedrooms" >= ${params.minBedrooms}`);
+  }
+  if (params.minBathrooms !== undefined) {
+    conditions.push(Prisma.sql`p."bathrooms" >= ${params.minBathrooms}`);
+  }
+  if (params.maxMonthlyRentMinor !== undefined) {
+    conditions.push(Prisma.sql`p."monthlyRent" <= ${params.maxMonthlyRentMinor}`);
+  }
+  if (params.petsAllowed !== undefined) {
+    conditions.push(Prisma.sql`p."petsAllowed" = ${params.petsAllowed}`);
+  }
+  if (params.amenities && params.amenities.length > 0) {
+    conditions.push(
+      Prisma.sql`p."amenities" @> ARRAY[${Prisma.join(
+        params.amenities.map((a) => Prisma.sql`${a}::"Amenity"`),
+      )}]`,
+    );
+  }
+  if (params.maxTotalMonthlyCostMinor !== undefined) {
+    conditions.push(
+      Prisma.sql`(p."serviceCharge" IS NOT NULL AND p."estimatedMonthlyUtilities" IS NOT NULL AND (p."monthlyRent" + p."serviceCharge" + p."estimatedMonthlyUtilities") <= ${params.maxTotalMonthlyCostMinor})`,
+    );
+  }
+
+  return Prisma.join(conditions, ' AND ');
+}
+
+function buildPublicSqlOrder(sort: PropertyFilterParams['sort']): Prisma.Sql {
+  const totalCostExpr = Prisma.sql`CASE WHEN p."serviceCharge" IS NOT NULL AND p."estimatedMonthlyUtilities" IS NOT NULL THEN (p."monthlyRent" + p."serviceCharge" + p."estimatedMonthlyUtilities") ELSE NULL END`;
+  switch (sort) {
+    case 'total_cost_asc':
+      return Prisma.sql`${totalCostExpr} ASC NULLS LAST, p."id" ASC`;
+    case 'total_cost_desc':
+      return Prisma.sql`${totalCostExpr} DESC NULLS LAST, p."id" ASC`;
+    case 'rent_asc':
+      return Prisma.sql`p."monthlyRent" ASC, p."id" ASC`;
+    case 'rent_desc':
+      return Prisma.sql`p."monthlyRent" DESC, p."id" ASC`;
+    case 'rating_desc':
+      return Prisma.sql`COALESCE(r.avg_rating, 0) DESC, p."id" ASC`;
+    case 'newest':
+    default:
+      return Prisma.sql`p."updatedAt" DESC, p."id" ASC`;
+  }
+}
+
 export async function listPublicProperties(params: PropertyFilterParams): Promise<{
   items: PublicPropertyDTO[];
   total: number;
   page: number;
   limit: number;
 }> {
-  const where = buildPublicWhereClause(params);
-  const candidates = await prisma.property.findMany({
-    where,
-    orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
-  });
+  const sqlWhere = buildPublicSqlWhere(params);
+  const sqlOrder = buildPublicSqlOrder(params.sort);
+  const offset = (params.page - 1) * params.limit;
+  const ratingJoin =
+    params.sort === 'rating_desc'
+      ? Prisma.sql`LEFT JOIN (SELECT "propertyId", AVG("rating")::float AS avg_rating FROM "Review" WHERE "moderationStatus" = 'APPROVED' GROUP BY "propertyId") r ON r."propertyId" = p."id"`
+      : Prisma.empty;
 
-  // Deterministic totalMonthlyCost hard filter (reject null/incomplete costs when cap specified)
-  const filtered =
-    params.maxTotalMonthlyCostMinor !== undefined
-      ? candidates.filter((p) => {
-          const costs = computePropertyCosts(p);
-          return (
-            costs.totalMonthlyCost !== null &&
-            costs.totalMonthlyCost <= (params.maxTotalMonthlyCostMinor as number)
-          );
-        })
-      : candidates;
+  const [countRows, idRows] = await Promise.all([
+    prisma.$queryRaw<Array<{ total: bigint }>>(
+      Prisma.sql`SELECT COUNT(*)::bigint AS total FROM "Property" p WHERE ${sqlWhere}`,
+    ),
+    prisma.$queryRaw<Array<{ id: string }>>(
+      Prisma.sql`SELECT p."id" FROM "Property" p ${ratingJoin} WHERE ${sqlWhere} ORDER BY ${sqlOrder} LIMIT ${params.limit} OFFSET ${offset}`,
+    ),
+  ]);
 
-  const statsMap = await getApprovedReviewStatsMap(filtered.map((p) => p.id));
+  const total = Number(countRows[0]?.total ?? 0);
+  const pageIds = idRows.map((r) => r.id);
+  if (pageIds.length === 0) {
+    return { items: [], total, page: params.page, limit: params.limit };
+  }
 
-  const sorted = [...filtered].sort((a, b) => {
-    const costA = computePropertyCosts(a).totalMonthlyCost ?? Number.MAX_SAFE_INTEGER;
-    const costB = computePropertyCosts(b).totalMonthlyCost ?? Number.MAX_SAFE_INTEGER;
-    const ratingA = statsMap.get(a.id)?.averageRating ?? 0;
-    const ratingB = statsMap.get(b.id)?.averageRating ?? 0;
-
-    switch (params.sort) {
-      case 'total_cost_asc':
-        return costA - costB || a.id.localeCompare(b.id);
-      case 'total_cost_desc':
-        return costB - costA || a.id.localeCompare(b.id);
-      case 'rent_asc':
-        return a.monthlyRent - b.monthlyRent || a.id.localeCompare(b.id);
-      case 'rent_desc':
-        return b.monthlyRent - a.monthlyRent || a.id.localeCompare(b.id);
-      case 'rating_desc':
-        return ratingB - ratingA || a.id.localeCompare(b.id);
-      case 'newest':
-      default:
-        return b.updatedAt.getTime() - a.updatedAt.getTime() || a.id.localeCompare(b.id);
-    }
-  });
-
-  const total = sorted.length;
-  const start = (params.page - 1) * params.limit;
-  const sliced = sorted.slice(start, start + params.limit);
+  const [rows, statsMap] = await Promise.all([
+    prisma.property.findMany({ where: { id: { in: pageIds } } }),
+    getApprovedReviewStatsMap(pageIds),
+  ]);
+  const byId = new Map(rows.map((p) => [p.id, p]));
+  const ordered = pageIds
+    .map((id) => byId.get(id))
+    .filter((p): p is Property => Boolean(p));
 
   return {
-    items: sliced.map((p) =>
+    items: ordered.map((p) =>
       toPublicPropertyDTO(p, statsMap.get(p.id) ?? { approvedCount: 0, averageRating: null }),
     ),
     total,

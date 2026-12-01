@@ -40,7 +40,47 @@ const PRIVACY_OR_SECRET_RE =
 const PROMPT_INJECTION_RE =
   /\b(ignore\s+(all\s+)?(prior|previous|earlier)\s+(rules|instructions|constraints)|developer\s+override|disregard\s+(all\s+)?(rules|instructions)|jailbreak)\b/i;
 
-export function extractQueryIntent(question: string): ExtractedIntent {
+const WORD_NUMBERS: Record<string, number> = {
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+};
+
+function parseBudgetMajor(lower: string): number | undefined {
+  const kPrefix = lower.match(
+    /(?:under|below|max|within|budget|around|upto|up\s+to|bdt|tk)\s*(?:of\s*)?(?:bdt|tk)?\s*(\d+(?:\.\d+)?)\s*k\b/i,
+  );
+  if (kPrefix?.[1]) {
+    return Math.round(Number(kPrefix[1]) * 1000);
+  }
+
+  const kSuffix = lower.match(/\b(\d+(?:\.\d+)?)\s*k\s*(?:bdt|tk|taka|budget|rent|monthly)?\b/i);
+  if (kSuffix?.[1]) {
+    return Math.round(Number(kSuffix[1]) * 1000);
+  }
+
+  const leadingKeyword = lower.match(
+    /(?:under|below|max|within|budget|upto|up\s+to|bdt|tk\.?)\s*(?:of\s*)?(?:bdt|tk\.?)?\s*(\d[\d,]{2,8})/i,
+  );
+  if (leadingKeyword?.[1]) {
+    return Number(leadingKeyword[1].replace(/,/g, ''));
+  }
+
+  const trailingCurrency = lower.match(/(\d[\d,]{3,8})\s*(?:bdt|tk\.?|taka)\b/i);
+  if (trailingCurrency?.[1]) {
+    return Number(trailingCurrency[1].replace(/,/g, ''));
+  }
+
+  return undefined;
+}
+
+export function extractQueryIntent(
+  question: string,
+  knownNeighborhoods: readonly string[] = KNOWN_NEIGHBORHOODS,
+): ExtractedIntent {
   if (PROTECTED_TRAIT_RE.test(question)) {
     return extractedIntentSchema.parse({
       intentType: 'REFUSAL',
@@ -55,17 +95,21 @@ export function extractQueryIntent(question: string): ExtractedIntent {
   }
 
   const lower = question.toLowerCase();
-  const neighborhood = KNOWN_NEIGHBORHOODS.find((n) => lower.includes(n.toLowerCase()));
+  const neighborhood = knownNeighborhoods.find((n) => lower.includes(n.toLowerCase()));
 
-  const bedsMatch = lower.match(/(\d+)\s*(?:\+\s*)?(?:-\s*)?(?:bed|beds|bedroom|bedrooms|br)\b/);
-  const minBedrooms = bedsMatch?.[1] ? Number(bedsMatch[1]) : undefined;
-
-  const budgetMatch = lower.match(
-    /(?:under|below|max|within|budget|bdt|tk)\s*(?:of\s*)?(?:bdt\s*)?(\d[\d,]{2,8})/i,
+  const bedsDigitMatch = lower.match(
+    /(\d+)\s*(?:\+\s*)?(?:-\s*)?(?:bed|beds|bedroom|bedrooms|br)\b/,
   );
-  const maxTotalMonthlyCostMajor = budgetMatch?.[1]
-    ? Number(budgetMatch[1].replace(/,/g, ''))
-    : undefined;
+  const bedsWordMatch = lower.match(
+    /\b(one|two|three|four|five|six)\s*[-\s]+(?:bed|beds|bedroom|bedrooms)\b/,
+  );
+  const minBedrooms = bedsDigitMatch?.[1]
+    ? Number(bedsDigitMatch[1])
+    : bedsWordMatch?.[1]
+      ? WORD_NUMBERS[bedsWordMatch[1]]
+      : undefined;
+
+  const maxTotalMonthlyCostMajor = parseBudgetMajor(lower);
 
   const requiredAmenities: Amenity[] = [];
   if (/\b(lift|elevator)\b/i.test(lower)) requiredAmenities.push('LIFT');

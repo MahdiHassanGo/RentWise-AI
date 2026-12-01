@@ -6,7 +6,7 @@ import { prisma } from '../lib/db';
 import { runRentWiseChatGraph } from '../llm/graph';
 import { requireAuth } from '../middleware/auth';
 import { csrfProtection } from '../middleware/csrf';
-import { buildRateLimiters } from '../middleware/rateLimit';
+import { buildRateLimiters, getRedisClient } from '../middleware/rateLimit';
 import { validateBody, validateParams } from '../middleware/validate';
 import { recordAuditEvent } from '../repositories/audit';
 import {
@@ -37,6 +37,54 @@ const sendMessageSchema = z
   .strict();
 
 const activeStreamsByUser = new Map<string, number>();
+
+async function acquireStreamSlot(userId: string): Promise<'redis' | 'memory'> {
+  const redis = getRedisClient();
+  if (redis) {
+    try {
+      const key = `rw:streams:${userId}`;
+      const count = await redis.incr(key);
+      if (count === 1) {
+        await redis.expire(key, 90);
+      }
+      if (count > 2) {
+        await redis.decr(key);
+        throw rateLimited('Maximum 2 concurrent chat streams allowed per user');
+      }
+      return 'redis';
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AppError') throw err;
+    }
+  }
+  const currentActive = activeStreamsByUser.get(userId) ?? 0;
+  if (currentActive >= 2) {
+    throw rateLimited('Maximum 2 concurrent chat streams allowed per user');
+  }
+  activeStreamsByUser.set(userId, currentActive + 1);
+  return 'memory';
+}
+
+async function releaseStreamSlot(userId: string, mode: 'redis' | 'memory'): Promise<void> {
+  if (mode === 'redis') {
+    const redis = getRedisClient();
+    if (redis) {
+      try {
+        const key = `rw:streams:${userId}`;
+        const nextVal = await redis.decr(key);
+        if (nextVal <= 0) await redis.del(key);
+        return;
+      } catch {
+        // Ignore cleanup failure; 90s TTL bounds lock lifetime
+      }
+    }
+  }
+  const prev = activeStreamsByUser.get(userId) ?? 1;
+  if (prev <= 1) {
+    activeStreamsByUser.delete(userId);
+  } else {
+    activeStreamsByUser.set(userId, prev - 1);
+  }
+}
 
 export function createChatRouter(): Router {
   const router = Router();
@@ -123,13 +171,13 @@ export function createChatRouter(): Router {
         return;
       }
 
-      const currentActive = activeStreamsByUser.get(userId) ?? 0;
-      if (currentActive >= 2) {
-        next(rateLimited('Maximum 2 concurrent chat streams allowed per user'));
+      let slotMode: 'redis' | 'memory';
+      try {
+        slotMode = await acquireStreamSlot(userId);
+      } catch (err) {
+        next(err);
         return;
       }
-
-      activeStreamsByUser.set(userId, currentActive + 1);
       const abortController = new AbortController();
       let disconnected = false;
       res.on('close', () => {
@@ -162,6 +210,7 @@ export function createChatRouter(): Router {
         });
 
         let isReplay = false;
+        let replayMessage = existingAssistant;
         if (existingAssistant) {
           if (existingAssistant.status === 'PROCESSING') {
             throw conflict('A request with this Idempotency-Key is already in progress');
@@ -219,6 +268,7 @@ export function createChatRouter(): Router {
               });
               if (winner?.status === 'COMPLETED') {
                 isReplay = true;
+                replayMessage = winner;
               } else {
                 throw conflict('Duplicate concurrent request with same Idempotency-Key is in progress');
               }
@@ -228,18 +278,18 @@ export function createChatRouter(): Router {
           }
         }
 
-        if (isReplay && existingAssistant) {
+        if (isReplay && replayMessage) {
           res.setHeader('Cache-Control', 'no-store, no-transform');
           res.setHeader('X-Accel-Buffering', 'no');
           const sse = await createSession(req, res);
-          const meta = (existingAssistant.metadata as Record<string, unknown> | null) ?? {};
+          const meta = (replayMessage.metadata as Record<string, unknown> | null) ?? {};
           sse.push(
             { index: 0, payload: { bufferedStreaming: true, idempotentReplay: true, ...meta } },
             'meta',
           );
-          sse.push({ index: 1, payload: { sources: existingAssistant.citations ?? [] } }, 'sources');
-          sse.push({ index: 2, payload: { chunk: existingAssistant.content } }, 'text');
-          sse.push({ index: 3, payload: { messageId: existingAssistant.id } }, 'done');
+          sse.push({ index: 1, payload: { sources: replayMessage.citations ?? [] } }, 'sources');
+          sse.push({ index: 2, payload: { chunk: replayMessage.content } }, 'text');
+          sse.push({ index: 3, payload: { messageId: replayMessage.id } }, 'done');
           res.end();
           return;
         }
@@ -352,12 +402,7 @@ export function createChatRouter(): Router {
         res.write(`event: error\ndata: ${safePayload}\n\n`);
         res.end();
       } finally {
-        const prev = activeStreamsByUser.get(userId) ?? 1;
-        if (prev <= 1) {
-          activeStreamsByUser.delete(userId);
-        } else {
-          activeStreamsByUser.set(userId, prev - 1);
-        }
+        await releaseStreamSlot(userId, slotMode);
       }
     },
   );

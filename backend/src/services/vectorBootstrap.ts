@@ -13,11 +13,26 @@ export interface VectorBootstrapDeps {
   embeddings?: EmbeddingsProvider;
   loadPublicProperties?: () => Promise<Property[]>;
   markIndexJobsSucceeded?: () => Promise<void>;
+  isIndexStale?: (indexedAtIso: string) => Promise<boolean>;
+}
+
+async function checkDefaultIndexStale(indexedAtIso: string): Promise<boolean> {
+  const indexedAt = new Date(indexedAtIso);
+  if (Number.isNaN(indexedAt.getTime())) return true;
+  const [pendingCount, latestProp] = await Promise.all([
+    prisma.indexJob.count({ where: { status: 'PENDING' } }),
+    prisma.property.findFirst({
+      where: { status: { in: ['AVAILABLE', 'UNAVAILABLE'] } },
+      orderBy: { updatedAt: 'desc' },
+      select: { updatedAt: true },
+    }),
+  ]);
+  return pendingCount > 0 || Boolean(latestProp && latestProp.updatedAt > indexedAt);
 }
 
 /**
  * Ensures LanceDB contains an up-to-date vector index matching the active runtime embeddings config.
- * Skips embedding calls when an existing manifest matches provider, model, dimensions, and schema version.
+ * Skips embedding calls when an existing manifest matches provider, model, dimensions, schema version, and freshness.
  */
 export async function ensurePublicVectorIndexReady(
   deps: VectorBootstrapDeps = {},
@@ -34,7 +49,11 @@ export async function ensurePublicVectorIndexReady(
     manifest.embeddingModel === embeddings.model &&
     manifest.embeddingDimensions === embeddings.dimensions
   ) {
-    return { status: 'ready', docCount: manifest.docCount };
+    const staleChecker = deps.isIndexStale ?? (deps.loadPublicProperties ? undefined : checkDefaultIndexStale);
+    const stale = staleChecker ? await staleChecker(manifest.indexedAt) : false;
+    if (!stale) {
+      return { status: 'ready', docCount: manifest.docCount };
+    }
   }
 
   const publicProperties = await (deps.loadPublicProperties ??

@@ -8,7 +8,7 @@ import { recordAuditEvent } from '../repositories/audit';
 
 let redisClient: Redis | null = null;
 
-function getRedisClient(): Redis | null {
+export function getRedisClient(): Redis | null {
   const env = getEnv();
   if (env.NODE_ENV === 'test' && process.env.ENABLE_REDIS_IN_TEST !== 'true') {
     return null;

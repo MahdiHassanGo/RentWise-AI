@@ -117,8 +117,17 @@ export function buildRentWiseGraph(customProvider?: LLMProvider) {
     })
     .addNode('extractIntent', async (state) => {
       throwIfAborted();
+      const rows = await prisma.property.findMany({
+        where: { status: { in: ['AVAILABLE', 'UNAVAILABLE'] } },
+        distinct: ['neighborhood'],
+        select: { neighborhood: true },
+      });
+      const neighborhoods = rows.map((r) => r.neighborhood);
       return {
-        intent: extractQueryIntent(state.sanitizedQuestion),
+        intent: extractQueryIntent(
+          state.sanitizedQuestion,
+          neighborhoods.length > 0 ? neighborhoods : undefined,
+        ),
       };
     })
     .addNode('sqlHardFilter', async (state) => {
@@ -160,9 +169,9 @@ export function buildRentWiseGraph(customProvider?: LLMProvider) {
         amenities: intent.requiredAmenities,
         petsAllowed: intent.petsAllowed,
         status: 'AVAILABLE',
-        sort: 'total_cost_asc',
+        sort: intent.maxTotalMonthlyCostMajor !== undefined ? 'total_cost_asc' : 'newest',
         page: 1,
-        limit: 50,
+        limit: 500,
       });
 
       if (res.items.length === 0) {
@@ -232,21 +241,32 @@ export function buildRentWiseGraph(customProvider?: LLMProvider) {
         props.map((p) => [p.id, passesHardConstraints(p, intent)]),
       );
 
-      const reviews = await prisma.review.findMany({
-        where: {
-          propertyId: { in: props.map((p) => p.id) },
-          moderationStatus: 'APPROVED',
-        },
-        orderBy: [{ createdAt: 'desc' }],
-        take: 10,
-      });
+      const propIds = props.map((p) => p.id);
+      const [reviews, groupedReviews] = await Promise.all([
+        prisma.review.findMany({
+          where: {
+            propertyId: { in: propIds },
+            moderationStatus: 'APPROVED',
+          },
+          orderBy: [{ createdAt: 'desc' }],
+          take: 10,
+        }),
+        prisma.review.groupBy({
+          by: ['propertyId'],
+          where: {
+            propertyId: { in: propIds },
+            moderationStatus: 'APPROVED',
+          },
+          _count: { _all: true },
+          _avg: { rating: true },
+        }),
+      ]);
 
       const statsByProp = new Map<string, { count: number; avg: number | null }>();
-      for (const p of props) {
-        const pRevs = reviews.filter((r) => r.propertyId === p.id);
-        statsByProp.set(p.id, {
-          count: pRevs.length,
-          avg: pRevs.length > 0 ? pRevs.reduce((s, r) => s + r.rating, 0) / pRevs.length : null,
+      for (const g of groupedReviews) {
+        statsByProp.set(g.propertyId, {
+          count: g._count._all,
+          avg: g._avg.rating !== null ? Number(g._avg.rating.toFixed(2)) : null,
         });
       }
 

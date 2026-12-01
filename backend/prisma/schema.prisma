@@ -281,6 +281,7 @@ model ChatMessage {
   status         ChatMessageStatus @default(COMPLETED)
   createdAt      DateTime          @default(now())
 
+  @@unique([sessionId, idempotencyKey], map: "ChatMessage_sessionId_idempotencyKey_unique")
   @@index([sessionId, createdAt(sort: Asc)])
 }
 

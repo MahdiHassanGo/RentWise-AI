@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../lib/db';
+import { logger } from '../lib/logger';
 import { requireAdmin, requireAuth } from '../middleware/auth';
 import { csrfProtection } from '../middleware/csrf';
 import { validateBody, validateParams, validateQuery } from '../middleware/validate';
@@ -106,6 +107,10 @@ export function createAdminRouter(): Router {
           publishedAt: b.status === 'AVAILABLE' || b.status === 'UNAVAILABLE' ? new Date() : null,
         });
 
+        await processPendingIndexJobs().catch((err) =>
+          logger.warn({ err, propertyId: created.id }, 'Deferred vector index sync after create'),
+        );
+
         await recordAuditEvent({
           actorUserId: req.auth!.userId,
           actorRole: req.auth!.role,
@@ -186,6 +191,10 @@ export function createAdminRouter(): Router {
         if (!updated) {
           throw notFound('Property not found');
         }
+
+        await processPendingIndexJobs().catch((err) =>
+          logger.warn({ err, propertyId: updated.id }, 'Deferred vector index sync after update'),
+        );
 
         await recordAuditEvent({
           actorUserId: req.auth!.userId,

@@ -76,13 +76,3 @@ export function computePropertyCosts(input: CostInputs): PropertyCostBreakdown {
     costNotes,
   };
 }
-
-export function formatMoneyMinorUnits(minorAmount: number | null, currency = 'BDT'): string {
-  if (minorAmount === null) return 'Not specified';
-  const major = Math.trunc(minorAmount / 100);
-  const remainder = Math.abs(minorAmount % 100);
-  const formattedMajor = major.toLocaleString('en-US');
-  return remainder === 0
-    ? `${currency} ${formattedMajor}`
-    : `${currency} ${formattedMajor}.${String(remainder).padStart(2, '0')}`;
-}

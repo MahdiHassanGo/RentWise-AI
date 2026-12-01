@@ -29,7 +29,7 @@ const envSchema = z.object({
   EMAIL_WEBHOOK_URL: z.string().optional().default(''),
 
   AI_MODE: z.enum(['mock', 'live']).default('mock'),
-  LLM_PROVIDER: z.enum(['claude', 'local']).default('local'),
+  LLM_PROVIDER: z.enum(['local']).default('local'),
   MODEL_VARIANT: z.enum(['base', 'qlora']).default('base'),
   LOCAL_LLM_OUTPUT_MODE: z.enum(['json', 'cited_text']).default('cited_text'),
 
@@ -39,8 +39,6 @@ const envSchema = z.object({
   LOCAL_EMBEDDINGS_BASE_URL: z.string().url().default('http://127.0.0.1:8001/v1'),
   SIMILARITY_THRESHOLD: z.coerce.number().min(-1).max(1).default(0.25),
 
-  ANTHROPIC_API_KEY: z.string().optional().default(''),
-  ANTHROPIC_MODEL: z.string().min(1).default('claude-haiku-4-5-20251001'),
   OPENAI_API_KEY: z.string().optional().default(''),
   OPENAI_BASE_URL: z.string().url().default('https://api.openai.com/v1'),
   TAVILY_API_KEY: z.string().optional().default(''),
@@ -158,9 +156,6 @@ export function validateEnv(raw: NodeJS.ProcessEnv = process.env): AppEnv {
       data.ADMIN_MFA_ENCRYPTION_KEY.includes('replace-with')
     ) {
       throw new Error('Production mode refuses placeholder development secrets');
-    }
-    if (data.AI_MODE === 'live' && data.LLM_PROVIDER === 'claude' && !data.ANTHROPIC_API_KEY) {
-      throw new Error('ANTHROPIC_API_KEY required when AI_MODE=live and LLM_PROVIDER=claude');
     }
     if (data.AI_MODE === 'live' && data.EMBEDDING_PROVIDER === 'openai' && !data.OPENAI_API_KEY) {
       throw new Error('OPENAI_API_KEY required when AI_MODE=live and EMBEDDING_PROVIDER=openai');

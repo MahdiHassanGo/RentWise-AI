@@ -1,4 +1,3 @@
-import { ChatAnthropic } from '@langchain/anthropic';
 import { AIMessage, HumanMessage, SystemMessage } from '@langchain/core/messages';
 import { ChatOpenAI } from '@langchain/openai';
 import { z } from 'zod';
@@ -421,38 +420,24 @@ class LiveLangChainProvider implements LLMProvider {
   public readonly modelVersion: string;
   public readonly isMock = false;
   private readonly outputMode: 'json' | 'cited_text';
-  private readonly chatModel: ChatAnthropic | ChatOpenAI;
+  private readonly chatModel: ChatOpenAI;
 
-  constructor(mode: 'claude' | 'local') {
+  constructor(mode: 'local') {
     const env = getEnv();
     this.providerName = mode;
-    if (mode === 'claude') {
-      if (!env.ANTHROPIC_API_KEY) {
-        throw serviceUnavailable('ANTHROPIC_API_KEY not configured for live Claude provider');
-      }
-      this.modelVersion = env.ANTHROPIC_MODEL;
-      this.outputMode = 'json';
-      this.chatModel = new ChatAnthropic({
-        anthropicApiKey: env.ANTHROPIC_API_KEY,
-        model: env.ANTHROPIC_MODEL,
-        temperature: 0,
-        maxTokens: 1200,
-      });
-    } else {
-      const isOpenRouter = new URL(env.LOCAL_LLM_BASE_URL).hostname === 'openrouter.ai';
-      this.modelVersion = `${env.LOCAL_LLM_MODEL} (${env.MODEL_VARIANT})`;
-      this.outputMode = env.LOCAL_LLM_OUTPUT_MODE;
-      this.chatModel = new ChatOpenAI({
-        apiKey: env.LOCAL_LLM_API_KEY || 'local-studio-token',
-        model: env.LOCAL_LLM_MODEL,
-        temperature: 0,
-        maxTokens: 2048,
-        ...(isOpenRouter ? { modelKwargs: { reasoning: { enabled: false } } } : {}),
-        configuration: {
-          baseURL: env.LOCAL_LLM_BASE_URL,
-        },
-      });
-    }
+    const isOpenRouter = new URL(env.LOCAL_LLM_BASE_URL).hostname === 'openrouter.ai';
+    this.modelVersion = `${env.LOCAL_LLM_MODEL} (${env.MODEL_VARIANT})`;
+    this.outputMode = env.LOCAL_LLM_OUTPUT_MODE;
+    this.chatModel = new ChatOpenAI({
+      apiKey: env.LOCAL_LLM_API_KEY || 'local-studio-token',
+      model: env.LOCAL_LLM_MODEL,
+      temperature: 0,
+      maxTokens: 2048,
+      ...(isOpenRouter ? { modelKwargs: { reasoning: { enabled: false } } } : {}),
+      configuration: {
+        baseURL: env.LOCAL_LLM_BASE_URL,
+      },
+    });
   }
 
   async generateChat(input: ChatGenerationInput, signal?: AbortSignal): Promise<LLMChatOutput> {

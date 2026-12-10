@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  Building2,
   Compass,
   Heart,
   Menu,
@@ -16,6 +15,7 @@ import {
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useCompareIds } from '@/lib/compare-store';
+import { BrandLogo } from './brand-logo';
 import { ThemeToggle } from './theme-toggle';
 
 export function SiteHeader() {
@@ -32,24 +32,13 @@ export function SiteHeader() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur supports-[backdrop-filter]:bg-[var(--bg-surface)]/85">
-      <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-muted)] px-4 py-1.5 text-center text-xs text-[var(--text-secondary)]">
+    <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur supports-[backdrop-filter]:bg-[var(--bg-surface)]/90">
+      <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-muted)] px-4 py-1 text-center text-[11px] text-[var(--text-secondary)]">
         Property information is provided for illustrative purposes. Confirm pricing, availability and rental conditions directly with the property provider.
       </div>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <Link
-          href="/"
-          className="inline-flex min-h-11 items-center gap-2.5 text-lg font-bold tracking-tight text-[var(--text-primary)]"
-        >
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#0F766E] text-white shadow-sm">
-            <Building2 className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <span className="flex flex-col leading-none">
-            <span>RentWise AI</span>
-            <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-teal-strong)]">
-              Dhaka Residences
-            </span>
-          </span>
+        <Link href="/" className="inline-flex min-h-11 items-center">
+          <BrandLogo />
         </Link>
 
         <nav aria-label="Primary navigation" className="hidden items-center gap-1 md:flex">
@@ -61,13 +50,13 @@ export function SiteHeader() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium ${
+                className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-3.5 py-2 text-sm transition-[background-color] duration-150 ${
                   active
-                    ? 'bg-[var(--bg-teal-soft)] font-semibold text-[var(--accent-teal-strong)]'
-                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]'
+                    ? 'bg-[var(--bg-teal-soft)] font-medium text-[var(--accent-teal-strong)]'
+                    : 'font-normal text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                <Icon className="h-4 w-4" aria-hidden="true" />
+                <Icon className="h-4 w-4 shrink-0" strokeWidth={1.65} aria-hidden="true" />
                 <span>{item.label}</span>
               </Link>
             );
@@ -75,13 +64,13 @@ export function SiteHeader() {
           {user?.role === 'ADMIN' && (
             <Link
               href="/admin"
-              className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium ${
+              className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-3.5 py-2 text-sm transition-[background-color] duration-150 ${
                 pathname.startsWith('/admin')
-                  ? 'bg-[var(--bg-teal-soft)] font-semibold text-[var(--accent-teal-strong)]'
-                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]'
+                  ? 'bg-[var(--bg-teal-soft)] font-medium text-[var(--accent-teal-strong)]'
+                  : 'font-normal text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
-              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              <ShieldCheck className="h-4 w-4 shrink-0" strokeWidth={1.65} aria-hidden="true" />
               <span>Admin</span>
             </Link>
           )}
@@ -93,15 +82,15 @@ export function SiteHeader() {
             <div className="hidden items-center gap-2 md:flex">
               <Link
                 href="/account"
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-muted)]"
               >
-                <User className="h-4 w-4 text-[var(--accent-teal-strong)]" aria-hidden="true" />
+                <User className="h-4 w-4 text-[var(--accent-teal-strong)]" strokeWidth={1.65} aria-hidden="true" />
                 <span>{user.displayName}</span>
               </Link>
               <button
                 type="button"
                 onClick={() => void logout()}
-                className="inline-flex min-h-11 items-center rounded-xl border border-[var(--border-subtle)] px-3.5 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                className="inline-flex min-h-11 items-center rounded-lg border border-[var(--border-subtle)] px-3.5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)] cursor-pointer"
               >
                 Sign out
               </button>
@@ -110,13 +99,13 @@ export function SiteHeader() {
             <div className="hidden items-center gap-2 md:flex">
               <Link
                 href="/login"
-                className="inline-flex min-h-11 items-center rounded-xl border border-[var(--border-subtle)] px-4 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
+                className="inline-flex min-h-11 items-center rounded-lg px-3.5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]"
               >
                 Sign in
               </Link>
               <Link
                 href="/register"
-                className="inline-flex min-h-11 items-center rounded-xl bg-[#0F766E] px-4 text-sm font-semibold text-white shadow-sm hover:bg-[#115E59]"
+                className="inline-flex min-h-11 items-center rounded-lg bg-[var(--accent-btn)] px-4 text-sm font-medium text-white shadow-sm transition-[background-color,transform] duration-150 hover:bg-[var(--accent-btn-hover)] active:scale-[0.985]"
               >
                 Get started
               </Link>
@@ -128,12 +117,12 @@ export function SiteHeader() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] md:hidden cursor-pointer"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--border-subtle)] md:hidden cursor-pointer"
           >
             {mobileOpen ? (
-              <X className="h-5 w-5" aria-hidden="true" />
+              <X className="h-5 w-5" strokeWidth={1.65} aria-hidden="true" />
             ) : (
-              <Menu className="h-5 w-5" aria-hidden="true" />
+              <Menu className="h-5 w-5" strokeWidth={1.65} aria-hidden="true" />
             )}
           </button>
         </div>
@@ -149,9 +138,9 @@ export function SiteHeader() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className="inline-flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
+                  className="inline-flex min-h-11 items-center gap-3 rounded-lg px-3.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
                 >
-                  <Icon className="h-4 w-4 text-[var(--accent-teal-strong)]" aria-hidden="true" />
+                  <Icon className="h-4 w-4 text-[var(--accent-teal-strong)]" strokeWidth={1.65} aria-hidden="true" />
                   <span>{item.label}</span>
                 </Link>
               );
@@ -160,9 +149,9 @@ export function SiteHeader() {
               <Link
                 href="/admin"
                 onClick={() => setMobileOpen(false)}
-                className="inline-flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
+                className="inline-flex min-h-11 items-center gap-3 rounded-lg px-3.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
               >
-                <ShieldCheck className="h-4 w-4 text-[var(--accent-teal-strong)]" aria-hidden="true" />
+                <ShieldCheck className="h-4 w-4 text-[var(--accent-teal-strong)]" strokeWidth={1.65} aria-hidden="true" />
                 <span>Admin Console</span>
               </Link>
             )}
@@ -172,7 +161,7 @@ export function SiteHeader() {
                   <Link
                     href="/account"
                     onClick={() => setMobileOpen(false)}
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] px-4 text-sm font-medium"
+                    className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--border-subtle)] px-4 text-sm font-medium"
                   >
                     Account ({user.displayName})
                   </Link>
@@ -182,7 +171,7 @@ export function SiteHeader() {
                       setMobileOpen(false);
                       void logout();
                     }}
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] px-4 text-sm font-medium text-[var(--text-secondary)] cursor-pointer"
+                    className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--border-subtle)] px-4 text-sm font-medium text-[var(--text-secondary)] cursor-pointer"
                   >
                     Sign out
                   </button>
@@ -192,14 +181,14 @@ export function SiteHeader() {
                   <Link
                     href="/login"
                     onClick={() => setMobileOpen(false)}
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] px-4 text-sm font-medium"
+                    className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--border-subtle)] px-4 text-sm font-medium"
                   >
                     Sign in
                   </Link>
                   <Link
                     href="/register"
                     onClick={() => setMobileOpen(false)}
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#0F766E] px-4 text-sm font-semibold text-white"
+                    className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--accent-btn)] px-4 text-sm font-medium text-white"
                   >
                     Get started
                   </Link>

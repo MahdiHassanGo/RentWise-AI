@@ -5,15 +5,13 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import {
   ArrowRight,
-  Building2,
   Calculator,
-  CheckCircle2,
+  Check,
   Database,
   MapPin,
   MessageSquareText,
   Scale,
   Search,
-  Sparkles,
 } from 'lucide-react';
 import { PropertyCard } from '@/components/property-card';
 import { useProperties } from '@/hooks/useProperties';
@@ -41,15 +39,18 @@ export default function HomePage() {
   return (
     <div>
       {/* Hero section */}
-      <section className="relative border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:py-16">
-          <div className="space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-teal-soft)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-teal-strong)]">
-              <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Dhaka Residential Decision Platform · BDT</span>
+      <section className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:py-16">
+          <div className="rw-enter space-y-6">
+            <div className="flex items-center gap-2.5 text-xs font-medium text-[var(--text-muted)]">
+              <span
+                className="inline-block h-2 w-2 rounded-full bg-[var(--brand-sage)]"
+                aria-hidden="true"
+              />
+              <span className="font-mono">Dhaka Residential Ledger · BDT</span>
             </div>
 
-            <h1 className="text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-5xl sm:leading-[1.12]">
+            <h1 className="text-4xl font-normal tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-[56px] lg:leading-[1.06]">
               Rent with total cost clarity across Dhaka.
             </h1>
 
@@ -60,17 +61,20 @@ export default function HomePage() {
             {/* Quick search bar */}
             <form
               onSubmit={handleQuickSearch}
-              className="grid gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 shadow-sm sm:grid-cols-[1fr_1fr_0.9fr_auto]"
+              className="grid gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 sm:grid-cols-[1fr_1fr_0.85fr_auto]"
             >
               <div>
-                <label htmlFor="home-area" className="block text-xs font-semibold text-[var(--text-primary)]">
+                <label
+                  htmlFor="home-area"
+                  className="block text-xs font-medium text-[var(--text-secondary)]"
+                >
                   Neighborhood
                 </label>
                 <select
                   id="home-area"
                   value={neighborhood}
                   onChange={(e) => setNeighborhood(e.target.value)}
-                  className="mt-1.5 w-full min-h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-sm"
+                  className="mt-1.5 w-full min-h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)]"
                 >
                   <option value="">Any area</option>
                   {DHAKA_NEIGHBORHOODS.map((n) => (
@@ -81,7 +85,10 @@ export default function HomePage() {
                 </select>
               </div>
               <div>
-                <label htmlFor="home-budget" className="block text-xs font-semibold text-[var(--text-primary)]">
+                <label
+                  htmlFor="home-budget"
+                  className="block text-xs font-medium text-[var(--text-secondary)]"
+                >
                   Max Monthly (BDT)
                 </label>
                 <input
@@ -91,19 +98,22 @@ export default function HomePage() {
                   step={500}
                   value={budget}
                   onChange={(e) => setBudget(e.target.value)}
-                  placeholder="e.g. 35000"
-                  className="mt-1.5 w-full min-h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-sm tabular-nums"
+                  placeholder="35000"
+                  className="mt-1.5 w-full min-h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-sm tabular-nums text-[var(--text-primary)]"
                 />
               </div>
               <div>
-                <label htmlFor="home-beds" className="block text-xs font-semibold text-[var(--text-primary)]">
+                <label
+                  htmlFor="home-beds"
+                  className="block text-xs font-medium text-[var(--text-secondary)]"
+                >
                   Min Bedrooms
                 </label>
                 <select
                   id="home-beds"
                   value={beds}
                   onChange={(e) => setBeds(e.target.value)}
-                  className="mt-1.5 w-full min-h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-sm"
+                  className="mt-1.5 w-full min-h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)]"
                 >
                   <option value="">Any</option>
                   <option value="0">Studio+</option>
@@ -115,45 +125,47 @@ export default function HomePage() {
               <div className="flex items-end">
                 <button
                   type="submit"
-                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#0F766E] px-5 text-sm font-semibold text-white shadow-sm hover:bg-[#115E59] cursor-pointer"
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[var(--accent-btn)] px-5 text-sm font-medium text-white transition-[background-color,transform] duration-150 hover:bg-[var(--accent-btn-hover)] active:scale-[0.985] cursor-pointer"
                 >
-                  <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <Search className="h-4 w-4 shrink-0" strokeWidth={1.65} aria-hidden="true" />
                   <span>Find Homes</span>
                 </button>
               </div>
             </form>
 
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-[var(--text-secondary)]">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[var(--text-secondary)]">
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-[var(--accent-teal-strong)]" aria-hidden="true" />
-                Rent + Service + Utility Math
+                <Check className="h-3.5 w-3.5 text-[var(--accent-teal-strong)]" strokeWidth={2} aria-hidden="true" />
+                Rent + service + utility math
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-[var(--accent-teal-strong)]" aria-hidden="true" />
-                Zero Constraint Bypass in AI
+                <Check className="h-3.5 w-3.5 text-[var(--accent-teal-strong)]" strokeWidth={2} aria-hidden="true" />
+                Zero constraint bypass in AI
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-[var(--accent-teal-strong)]" aria-hidden="true" />
-                Up to 4-Home Matrix Compare
+                <Check className="h-3.5 w-3.5 text-[var(--accent-teal-strong)]" strokeWidth={2} aria-hidden="true" />
+                4-home matrix compare
               </span>
             </div>
           </div>
 
-          <div className="relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-md">
+          <div className="rw-enter rw-stagger-2 relative overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-muted)]">
             <img
               src="/images/properties/hero-residence.jpg"
-              alt="Contemporary residential architecture with glass balconies and sunlit facade"
+              alt="Dhaka red-brick apartment facade with planted balconies in warm afternoon light"
               className="aspect-[4/3] w-full object-cover"
             />
-            <div className="absolute inset-x-4 bottom-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#0F172A]/85 px-4 py-3 text-white backdrop-blur-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-3">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5EEAD4]">
-                  Dhaka Verified Catalog
+                <p className="font-mono text-[11px] text-[var(--text-muted)]">
+                  Dhaka verified catalog
                 </p>
-                <p className="text-sm font-bold">Full Monthly & Upfront BDT Breakdown</p>
+                <p className="text-sm font-medium text-[var(--text-primary)]">
+                  Full monthly & upfront BDT breakdown
+                </p>
               </div>
-              <span className="rounded-full bg-[#0F766E] px-3 py-1 text-xs font-semibold">
-                12 Neighborhoods
+              <span className="rounded-md bg-[#FFF2A0] px-2.5 py-1 font-mono text-xs font-medium text-[#2B240F]">
+                12 neighborhoods
               </span>
             </div>
           </div>
@@ -163,15 +175,15 @@ export default function HomePage() {
       {/* Neighborhood quick filter bar */}
       <section aria-labelledby="neighborhoods-heading" className="mx-auto max-w-7xl px-4 pt-12 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 id="neighborhoods-heading" className="text-lg font-bold text-[var(--text-primary)]">
-            Browse by Dhaka Neighborhood
+          <h2 id="neighborhoods-heading" className="text-lg font-semibold text-[var(--text-primary)]">
+            Browse by Dhaka neighborhood
           </h2>
           <Link
             href="/properties"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-teal-strong)] hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-teal-strong)] hover:underline"
           >
             <span>All 12 neighborhoods</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.65} aria-hidden="true" />
           </Link>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -179,9 +191,9 @@ export default function HomePage() {
             <Link
               key={area}
               href={`/properties?neighborhood=${encodeURIComponent(area)}`}
-              className="flex min-h-12 items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-sm font-semibold text-[var(--text-primary)] shadow-sm transition-all hover:border-[#0F766E] hover:bg-[var(--bg-teal-soft)]"
+              className="flex min-h-12 items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-sm font-medium text-[var(--text-primary)] transition-[border-color,background-color] duration-150 hover:border-[var(--brand-sage)] hover:bg-[var(--bg-teal-soft)]"
             >
-              <MapPin className="h-4 w-4 shrink-0 text-[var(--accent-teal-strong)]" aria-hidden="true" />
+              <MapPin className="h-4 w-4 shrink-0 text-[var(--accent-teal-strong)]" strokeWidth={1.65} aria-hidden="true" />
               <span>{area}</span>
             </Link>
           ))}
@@ -192,19 +204,19 @@ export default function HomePage() {
       <section aria-labelledby="featured-heading" className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 id="featured-heading" className="text-2xl font-bold text-[var(--text-primary)]">
-              Featured Residences
+            <h2 id="featured-heading" className="text-2xl font-semibold text-[var(--text-primary)]">
+              Featured residences
             </h2>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              Transparent monthly cost totals including rent, service charge, and estimated utilities.
+              Transparent monthly totals combining rent, service charge, and estimated utilities.
             </p>
           </div>
           <Link
             href="/properties"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-muted)]"
           >
             <span>Explore full catalog</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4" strokeWidth={1.65} aria-hidden="true" />
           </Link>
         </div>
 
@@ -213,56 +225,61 @@ export default function HomePage() {
             ? [1, 2, 3, 4, 5, 6].map((n) => (
                 <div
                   key={n}
-                  className="h-96 animate-pulse rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-muted)]"
+                  className="h-96 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-muted)]"
                 />
               ))
-            : (data?.data ?? []).map((p) => <PropertyCard key={p.id} property={p} />)}
+            : (data?.data ?? []).map((p) => (
+                <PropertyCard key={p.id} property={p} />
+              ))}
         </div>
       </section>
 
       {/* Architecture & decision workflow */}
-      <section aria-labelledby="pillars-heading" className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] py-14">
+      <section
+        aria-labelledby="pillars-heading"
+        className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] py-14"
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="max-w-2xl">
-            <h2 id="pillars-heading" className="text-2xl font-bold text-[var(--text-primary)]">
-              Built for Confident Rental Decisions
+            <h2 id="pillars-heading" className="text-2xl font-semibold text-[var(--text-primary)]">
+              Built for clear rental decisions
             </h2>
             <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-              Every number is computed deterministically server-side, and every AI recommendation cites canonical listing evidence.
+              Every figure is calculated deterministically on the server, and every AI response cites verified listing evidence.
             </p>
           </div>
 
           <div className="mt-8 grid gap-6 md:grid-cols-3">
-            <article className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-6">
-              <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--bg-teal-soft)] text-[var(--accent-teal-strong)]">
-                <Calculator className="h-5 w-5" aria-hidden="true" />
+            <article className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-6">
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--bg-teal-soft)] text-[var(--accent-teal-strong)]">
+                <Calculator className="h-4 w-4" strokeWidth={1.65} aria-hidden="true" />
               </div>
-              <h3 className="mt-4 text-base font-bold text-[var(--text-primary)]">
-                Exact Monthly & Upfront Totals
+              <h3 className="mt-4 text-base font-semibold text-[var(--text-primary)]">
+                Exact monthly & upfront totals
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
                 See base rent plus building service charges, utility estimates, security deposit, and one-time move-in costs with missing fields clearly surfaced.
               </p>
             </article>
 
-            <article className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-6">
-              <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--bg-teal-soft)] text-[var(--accent-teal-strong)]">
-                <Database className="h-5 w-5" aria-hidden="true" />
+            <article className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-6">
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--bg-teal-soft)] text-[var(--accent-teal-strong)]">
+                <Database className="h-4 w-4" strokeWidth={1.65} aria-hidden="true" />
               </div>
-              <h3 className="mt-4 text-base font-bold text-[var(--text-primary)]">
-                Constraint-Gated Search
+              <h3 className="mt-4 text-base font-semibold text-[var(--text-primary)]">
+                Constraint-gated search
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-                Hard filters for budget ceiling, neighborhood, bedroom floor, and required accessibility or utility amenities run in SQL prior to semantic ranking.
+                Hard filters for budget ceiling, neighborhood, bedroom floor, and required utilities run in Postgres prior to semantic ranking.
               </p>
             </article>
 
-            <article className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-6">
-              <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--bg-teal-soft)] text-[var(--accent-teal-strong)]">
-                <MessageSquareText className="h-5 w-5" aria-hidden="true" />
+            <article className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-6">
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--bg-teal-soft)] text-[var(--accent-teal-strong)]">
+                <MessageSquareText className="h-4 w-4" strokeWidth={1.65} aria-hidden="true" />
               </div>
-              <h3 className="mt-4 text-base font-bold text-[var(--text-primary)]">
-                Evidence-Verified AI Advisory
+              <h3 className="mt-4 text-base font-semibold text-[var(--text-primary)]">
+                Evidence-verified advisory
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
                 Responses cite specific listing records ([P#]), resident feedback ([R#]), or lease guidance ([W#]) verified by deterministic checks.
@@ -270,9 +287,9 @@ export default function HomePage() {
             </article>
           </div>
 
-          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-teal-soft)] p-6 sm:p-8">
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-teal-soft)] p-6 sm:p-8">
             <div className="space-y-1">
-              <h3 className="text-lg font-bold text-[var(--text-primary)]">
+              <h3 className="text-lg font-semibold text-[var(--text-primary)]">
                 Ready to shortlist your next Dhaka apartment?
               </h3>
               <p className="text-sm text-[var(--text-secondary)]">
@@ -282,16 +299,16 @@ export default function HomePage() {
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/compare"
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-muted)]"
               >
-                <Scale className="h-4 w-4 text-[var(--accent-teal-strong)]" aria-hidden="true" />
+                <Scale className="h-4 w-4 text-[var(--accent-teal-strong)]" strokeWidth={1.65} aria-hidden="true" />
                 <span>Compare Tool</span>
               </Link>
               <Link
                 href="/chat"
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0F766E] px-5 text-sm font-semibold text-white hover:bg-[#115E59]"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--accent-btn)] px-5 text-sm font-medium text-white transition-[background-color,transform] duration-150 hover:bg-[var(--accent-btn-hover)] active:scale-[0.985]"
               >
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
+                <MessageSquareText className="h-4 w-4" strokeWidth={1.65} aria-hidden="true" />
                 <span>Launch AI Advisor</span>
               </Link>
             </div>

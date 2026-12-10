@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Building2 } from 'lucide-react';
+import { BrandLogo } from '@/components/brand-logo';
 import { useAuth } from '@/hooks/useAuth';
 import { ApiError } from '@/lib/api';
 
@@ -37,12 +37,9 @@ export default function LoginPage() {
 
   return (
     <div className="mx-auto max-w-md px-4 py-14">
-      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-7 shadow-sm">
-        <div className="flex items-center gap-2.5 text-sm font-bold text-[var(--accent-teal-strong)]">
-          <Building2 className="h-5 w-5" aria-hidden="true" />
-          <span>RentWise AI</span>
-        </div>
-        <h1 className="mt-3 text-2xl font-extrabold text-[var(--text-primary)]">Sign in</h1>
+      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-7">
+        <BrandLogo compact />
+        <h1 className="mt-4 text-3xl font-normal text-[var(--text-primary)]">Sign in</h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
           Access saved residences, verified reviews, and persistent AI advisory sessions.
         </p>
@@ -115,7 +112,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#0F766E] px-4 text-sm font-semibold text-white hover:bg-[#115E59] disabled:opacity-60 cursor-pointer"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[var(--accent-btn)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-btn-hover)] disabled:opacity-60 cursor-pointer"
           >
             {submitting ? 'Signing in...' : 'Sign in'}
           </button>

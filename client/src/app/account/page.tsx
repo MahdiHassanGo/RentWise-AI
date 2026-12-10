@@ -28,7 +28,7 @@ export default function AccountPage() {
           </p>
           <Link
             href="/login"
-            className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-[#0F766E] px-5 text-sm font-semibold text-white hover:bg-[#115E59]"
+            className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-[var(--accent-btn)] px-5 text-sm font-medium text-white hover:bg-[var(--accent-btn-hover)]"
           >
             Sign in
           </Link>
@@ -113,7 +113,7 @@ export default function AccountPage() {
             />
             <button
               type="submit"
-              className="inline-flex min-h-11 items-center rounded-xl bg-[#0F766E] px-5 text-sm font-semibold text-white hover:bg-[#115E59] cursor-pointer"
+              className="inline-flex min-h-11 items-center rounded-lg bg-[var(--accent-btn)] px-5 text-sm font-medium text-white hover:bg-[var(--accent-btn-hover)] cursor-pointer"
             >
               Verify Email
             </button>
@@ -141,7 +141,7 @@ export default function AccountPage() {
           />
           <button
             type="submit"
-            className="inline-flex min-h-11 items-center rounded-xl bg-[#B91C1C] px-5 text-sm font-semibold text-white hover:bg-[#991B1B] cursor-pointer"
+            className="inline-flex min-h-11 items-center rounded-lg bg-[#B93636] px-5 text-sm font-medium text-white hover:bg-[#9B2C2C] cursor-pointer"
           >
             Delete Account
           </button>

@@ -47,7 +47,7 @@ export default function PropertyDetailPage() {
         </p>
         <Link
           href="/properties"
-          className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-[#0F766E] px-5 text-sm font-semibold text-white hover:bg-[#115E59]"
+          className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-[var(--accent-btn)] px-5 text-sm font-medium text-white hover:bg-[var(--accent-btn-hover)]"
         >
           Back to Explore
         </Link>
@@ -75,10 +75,10 @@ export default function PropertyDetailPage() {
         <div className="space-y-5">
           <div className="flex flex-wrap items-center gap-2">
             <span
-              className={`rounded-full px-3 py-1 text-xs font-semibold ${
+              className={`rounded-md px-3 py-1 text-xs font-medium ${
                 property.status === 'AVAILABLE'
-                  ? 'bg-[#0F766E] text-white'
-                  : 'bg-slate-800 text-white'
+                  ? 'bg-[var(--accent-btn)] text-white'
+                  : 'bg-[#B93636] text-white'
               }`}
             >
               {property.status === 'AVAILABLE' ? 'Available' : 'Unavailable'}
@@ -89,10 +89,10 @@ export default function PropertyDetailPage() {
           </div>
 
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-teal-strong)]">
+            <p className="text-xs font-medium text-[var(--accent-teal-strong)]">
               {property.neighborhood}, {property.city} · {formatEnumLabel(property.propertyType)}
             </p>
-            <h1 className="mt-1.5 text-3xl font-extrabold text-[var(--text-primary)]">
+            <h1 className="mt-1.5 text-3xl font-normal text-[var(--text-primary)] sm:text-4xl">
               {property.title}
             </h1>
             <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
@@ -101,16 +101,16 @@ export default function PropertyDetailPage() {
           </div>
 
           {/* Highlight Monthly & Move-In Summary Card */}
-          <div className="grid grid-cols-2 gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-sm">
+          <div className="grid grid-cols-2 gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
             <div>
               <p className="text-xs font-medium text-[var(--text-secondary)]">Est. Monthly Total</p>
-              <p className="mt-0.5 text-xl font-extrabold tabular-nums text-[var(--text-primary)]">
+              <p className="mt-0.5 text-xl font-semibold tabular-nums text-[var(--text-primary)]">
                 {formatBdtFromMinor(property.costs.totalMonthlyCost, property.currency)}
               </p>
             </div>
             <div>
               <p className="text-xs font-medium text-[var(--text-secondary)]">Est. Move-In Upfront</p>
-              <p className="mt-0.5 text-xl font-extrabold tabular-nums text-[var(--text-primary)]">
+              <p className="mt-0.5 text-xl font-semibold tabular-nums text-[var(--text-primary)]">
                 {formatBdtFromMinor(property.costs.estimatedMoveInCost, property.currency)}
               </p>
             </div>
@@ -182,27 +182,28 @@ export default function PropertyDetailPage() {
           <div className="flex flex-wrap gap-3 pt-1">
             <Link
               href={`/chat?propertyId=${property.id}`}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0F766E] px-5 text-sm font-semibold text-white shadow-sm hover:bg-[#115E59]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--accent-btn)] px-5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-btn-hover)]"
             >
-              <MessageSquareText className="h-4 w-4" aria-hidden="true" />
+              <MessageSquareText className="h-4 w-4" strokeWidth={1.65} aria-hidden="true" />
               <span>Ask AI Advisor about this listing</span>
             </Link>
             <button
               type="button"
               onClick={() => toggleCompare(property.id)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-sm font-semibold hover:bg-[var(--bg-muted)] cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-sm font-medium hover:bg-[var(--bg-muted)] cursor-pointer"
             >
-              <Scale className="h-4 w-4 text-[var(--accent-teal-strong)]" aria-hidden="true" />
+              <Scale className="h-4 w-4 text-[var(--accent-teal-strong)]" strokeWidth={1.65} aria-hidden="true" />
               <span>{isCompared ? 'In Compare List' : 'Add to Compare'}</span>
             </button>
             {user && (
               <button
                 type="button"
                 onClick={() => toggleFavorite(property.id)}
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-sm font-semibold hover:bg-[var(--bg-muted)] cursor-pointer"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-sm font-medium hover:bg-[var(--bg-muted)] cursor-pointer"
               >
                 <Heart
-                  className={`h-4 w-4 ${isFav ? 'fill-[#0F766E] text-[#0F766E]' : ''}`}
+                  className={`h-4 w-4 ${isFav ? 'fill-[#B93636] text-[#B93636]' : ''}`}
+                  strokeWidth={1.65}
                   aria-hidden="true"
                 />
                 <span>{isFav ? 'Saved' : 'Save'}</span>

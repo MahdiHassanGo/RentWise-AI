@@ -240,7 +240,7 @@ export function PropertyFilters({ filters, onChange, onReset }: PropertyFiltersP
           onChange={(e) =>
             onChange({ ...filters, petsAllowed: e.target.checked ? true : undefined, page: 1 })
           }
-          className="h-4 w-4 accent-[#0F766E]"
+          className="h-4 w-4 accent-[var(--accent-btn)]"
         />
         <span>Pet-friendly only</span>
       </label>
@@ -256,7 +256,7 @@ export function PropertyFilters({ filters, onChange, onReset }: PropertyFiltersP
                   type="checkbox"
                   checked={checked}
                   onChange={() => toggleAmenity(code)}
-                  className="h-4 w-4 accent-[#0F766E]"
+                  className="h-4 w-4 accent-[var(--accent-btn)]"
                 />
                 <span>{label}</span>
               </label>

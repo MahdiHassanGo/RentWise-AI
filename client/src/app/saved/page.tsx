@@ -27,7 +27,7 @@ export default function SavedPage() {
           </p>
           <Link
             href="/login"
-            className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-[#0F766E] px-5 text-sm font-semibold text-white hover:bg-[#115E59]"
+            className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-[var(--accent-btn)] px-5 text-sm font-medium text-white hover:bg-[var(--accent-btn-hover)]"
           >
             Sign in
           </Link>
@@ -61,7 +61,7 @@ export default function SavedPage() {
           <p className="text-sm text-[var(--text-secondary)]">You have not saved any properties yet.</p>
           <Link
             href="/properties"
-            className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-[#0F766E] px-5 text-sm font-semibold text-white hover:bg-[#115E59]"
+            className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-[var(--accent-btn)] px-5 text-sm font-medium text-white hover:bg-[var(--accent-btn-hover)]"
           >
             Explore listings
           </Link>

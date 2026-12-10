@@ -66,10 +66,10 @@ export function ReviewSection({ propertyId }: { propertyId: string }) {
             const pct = payload.totalApproved > 0 ? Math.round((count / payload.totalApproved) * 100) : 0;
             return (
               <div key={stars} className="flex items-center gap-3 text-xs">
-                <span className="w-12 font-semibold tabular-nums">{stars} star</span>
-                <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[var(--bg-muted)]">
+                <span className="w-12 font-medium tabular-nums">{stars} star</span>
+                <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--bg-muted)]">
                   <div
-                    className="h-full rounded-full bg-[#F59E0B]"
+                    className="h-full rounded-full bg-[#FF9C4C]"
                     style={{ width: `${pct}%` }}
                   />
                 </div>
@@ -100,8 +100,8 @@ export function ReviewSection({ propertyId }: { propertyId: string }) {
                     {formatEnumLabel(rev.aspect)} · {new Date(rev.createdAt).toLocaleDateString()}
                   </p>
                 </div>
-                <div className="flex items-center gap-1 rounded-lg bg-[var(--bg-muted)] px-2.5 py-1 text-xs font-semibold tabular-nums">
-                  <Star className="h-3.5 w-3.5 fill-[#F59E0B] text-[#F59E0B]" aria-hidden="true" />
+                <div className="flex items-center gap-1 rounded-md bg-[var(--bg-muted)] px-2.5 py-1 text-xs font-medium tabular-nums">
+                  <Star className="h-3.5 w-3.5 fill-[#FF9C4C] text-[#FF9C4C]" aria-hidden="true" />
                   <span>{rev.rating}/5</span>
                 </div>
               </div>
@@ -202,7 +202,7 @@ export function ReviewSection({ propertyId }: { propertyId: string }) {
             <button
               type="submit"
               disabled={submitMutation.isPending}
-              className="inline-flex min-h-11 items-center rounded-xl bg-[#0F766E] px-5 text-sm font-semibold text-white hover:bg-[#115E59] disabled:opacity-60 cursor-pointer"
+              className="inline-flex min-h-11 items-center rounded-lg bg-[var(--accent-btn)] px-5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-btn-hover)] disabled:opacity-60 cursor-pointer"
             >
               {submitMutation.isPending ? 'Submitting...' : 'Submit for Moderation'}
             </button>

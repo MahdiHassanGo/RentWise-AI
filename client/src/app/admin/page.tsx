@@ -144,9 +144,9 @@ export default function AdminPage() {
             key={key}
             type="button"
             onClick={() => setTab(key)}
-            className={`min-h-10 rounded-xl px-4 text-sm font-semibold cursor-pointer ${
+            className={`min-h-10 rounded-lg px-4 text-sm font-medium transition-colors duration-150 cursor-pointer ${
               tab === key
-                ? 'bg-[#0F766E] text-white'
+                ? 'bg-[var(--accent-btn)] text-white'
                 : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-muted)]'
             }`}
           >
@@ -175,14 +175,14 @@ export default function AdminPage() {
                   <button
                     type="button"
                     onClick={() => moderateMutation.mutate({ id: r.id, decision: 'APPROVED' })}
-                    className="min-h-10 rounded-xl bg-[#0F766E] px-4 text-xs font-semibold text-white hover:bg-[#115E59] cursor-pointer"
+                    className="min-h-10 rounded-lg bg-[var(--accent-btn)] px-4 text-xs font-medium text-white hover:bg-[var(--accent-btn-hover)] cursor-pointer"
                   >
                     Approve
                   </button>
                   <button
                     type="button"
                     onClick={() => moderateMutation.mutate({ id: r.id, decision: 'REJECTED' })}
-                    className="min-h-10 rounded-xl bg-[#B91C1C] px-4 text-xs font-semibold text-white hover:bg-[#991B1B] cursor-pointer"
+                    className="min-h-10 rounded-lg bg-[#B93636] px-4 text-xs font-medium text-white hover:bg-[#9B2C2C] cursor-pointer"
                   >
                     Reject
                   </button>
@@ -238,7 +238,7 @@ export default function AdminPage() {
           <button
             type="button"
             onClick={() => retryJobsMutation.mutate()}
-            className="min-h-10 rounded-xl bg-[#0F766E] px-4 text-xs font-semibold text-white hover:bg-[#115E59] cursor-pointer"
+            className="min-h-10 rounded-lg bg-[var(--accent-btn)] px-4 text-xs font-medium text-white hover:bg-[var(--accent-btn-hover)] cursor-pointer"
           >
             Process Pending / Failed Index Jobs
           </button>

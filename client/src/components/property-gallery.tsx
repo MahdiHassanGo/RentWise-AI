@@ -21,7 +21,7 @@ export function PropertyGallery({
           alt={`${title} residence photo ${selected + 1}`}
           className="h-full w-full object-cover"
         />
-        <span className="absolute bottom-3 left-3 rounded-lg bg-[#0F172A]/85 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
+        <span className="absolute bottom-3 left-3 rounded-lg bg-[#1B1915]/85 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
           Illustrative Residence Photo · Confirm finishes with provider
         </span>
       </div>
@@ -35,9 +35,9 @@ export function PropertyGallery({
               onClick={() => setSelected(idx)}
               aria-label={`View photo ${idx + 1}`}
               aria-current={selected === idx}
-              className={`h-16 w-24 shrink-0 overflow-hidden rounded-xl border-2 cursor-pointer transition-all ${
+              className={`h-16 w-24 shrink-0 overflow-hidden rounded-lg border-2 cursor-pointer transition-[border-color,opacity] duration-150 ${
                 selected === idx
-                  ? 'border-[#0F766E] shadow-sm'
+                  ? 'border-[var(--accent-teal-strong)]'
                   : 'border-[var(--border-subtle)] opacity-75 hover:opacity-100'
               }`}
             >

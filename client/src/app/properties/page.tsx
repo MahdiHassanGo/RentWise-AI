@@ -150,9 +150,9 @@ function ExploreContent() {
                       page: 1,
                     })
                   }
-                  className={`min-h-11 rounded-xl border px-3 text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`min-h-11 rounded-lg border px-3 text-xs font-medium transition-colors duration-150 cursor-pointer ${
                     selected
-                      ? 'border-[#0F766E] bg-[var(--bg-teal-soft)] text-[var(--accent-teal-strong)]'
+                      ? 'border-[var(--accent-teal-strong)] bg-[var(--bg-teal-soft)] text-[var(--accent-teal-strong)]'
                       : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:bg-[var(--bg-muted)]'
                   }`}
                 >
@@ -165,24 +165,24 @@ function ExploreContent() {
       )}
 
       {compareIds.length > 0 && (
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#0F766E] bg-[var(--bg-teal-soft)] px-5 py-3.5 text-sm shadow-sm">
-          <span className="font-semibold text-[var(--text-primary)]">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--brand-sage)] bg-[var(--bg-teal-soft)] px-5 py-3.5 text-sm">
+          <span className="font-medium text-[var(--text-primary)]">
             {compareIds.length} of 4 residences selected for side-by-side comparison
           </span>
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={clearCompare}
-              className="text-xs font-semibold text-[var(--text-secondary)] hover:underline cursor-pointer"
+              className="text-xs font-medium text-[var(--text-secondary)] hover:underline cursor-pointer"
             >
               Clear selection
             </button>
             <Link
               href={`/compare?ids=${compareIds.join(',')}`}
-              className={`inline-flex min-h-10 items-center rounded-xl px-4 text-xs font-semibold text-white ${
+              className={`inline-flex min-h-10 items-center rounded-lg px-4 text-xs font-medium text-white transition-colors duration-150 ${
                 compareIds.length >= 2
-                  ? 'bg-[#0F766E] hover:bg-[#115E59]'
-                  : 'pointer-events-none bg-slate-500'
+                  ? 'bg-[var(--accent-btn)] hover:bg-[var(--accent-btn-hover)]'
+                  : 'pointer-events-none bg-[var(--text-muted)]'
               }`}
             >
               {compareIds.length >= 2 ? 'Open Comparison' : 'Select at least 2'}
@@ -209,7 +209,7 @@ function ExploreContent() {
               {[1, 2, 3, 4, 5, 6].map((i) => (
                 <div
                   key={i}
-                  className="h-96 animate-pulse rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-muted)]"
+                  className="h-96 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-muted)]"
                 />
               ))}
             </div>
@@ -231,7 +231,7 @@ function ExploreContent() {
               <button
                 type="button"
                 onClick={() => router.replace('/properties')}
-                className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-[#0F766E] px-5 text-sm font-semibold text-white hover:bg-[#115E59] cursor-pointer"
+                className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-[var(--accent-btn)] px-5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-btn-hover)] cursor-pointer"
               >
                 Reset filters
               </button>

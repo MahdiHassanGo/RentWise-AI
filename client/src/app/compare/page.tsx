@@ -59,7 +59,7 @@ function CompareContent() {
           </p>
           <Link
             href="/properties"
-            className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-[#0F766E] px-5 text-sm font-semibold text-white hover:bg-[#115E59]"
+            className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-[var(--accent-btn)] px-5 text-sm font-medium text-white hover:bg-[var(--accent-btn-hover)]"
           >
             Browse Explore Catalog
           </Link>

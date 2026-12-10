@@ -5,10 +5,10 @@ import {
   AlertCircle,
   ArrowUpRight,
   BedDouble,
+  Compass,
   Plus,
   RotateCcw,
   Send,
-  Sparkles,
   Square,
   Trash2,
 } from 'lucide-react';
@@ -32,7 +32,7 @@ function RecommendedCardsGrid({ cards }: { cards: RecommendedChatCard[] }) {
         <Link
           key={card.propertyId}
           href={`/properties/${card.propertyId}`}
-          className="group flex min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 shadow-sm transition-all hover:border-[#0F766E] hover:shadow-md"
+          className="group flex min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 transition-colors duration-150 hover:border-[var(--brand-sage)]"
         >
           <img
             src={card.imageUrl}
@@ -41,12 +41,12 @@ function RecommendedCardsGrid({ cards }: { cards: RecommendedChatCard[] }) {
           />
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
-              <p className="truncate text-xs font-semibold uppercase tracking-wider text-[var(--accent-teal-strong)]">
+              <p className="truncate text-xs font-medium text-[var(--accent-teal-strong)]">
                 {card.neighborhood}
               </p>
-              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)] group-hover:text-[var(--accent-teal-strong)]" aria-hidden="true" />
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)] group-hover:text-[var(--accent-teal-strong)]" strokeWidth={1.65} aria-hidden="true" />
             </div>
-            <p className="truncate text-sm font-bold text-[var(--text-primary)]">{card.title}</p>
+            <p className="truncate text-sm font-semibold text-[var(--text-primary)]">{card.title}</p>
             <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)] tabular-nums">
               <span className="inline-flex items-center gap-1">
                 <BedDouble className="h-3.5 w-3.5" aria-hidden="true" />
@@ -102,11 +102,11 @@ export function ChatAssistant({ initialPropertyId }: { initialPropertyId?: strin
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-xl rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center shadow-sm">
-        <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--bg-teal-soft)] text-[var(--accent-teal-strong)]">
-          <Sparkles className="h-6 w-6" aria-hidden="true" />
+      <div className="mx-auto max-w-xl rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center">
+        <div className="mx-auto inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--bg-teal-soft)] text-[var(--accent-teal-strong)]">
+          <Compass className="h-5 w-5" strokeWidth={1.65} aria-hidden="true" />
         </div>
-        <h2 className="mt-4 text-xl font-bold text-[var(--text-primary)]">
+        <h2 className="mt-4 text-xl font-semibold text-[var(--text-primary)]">
           Sign in to access the AI Rental Advisor
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
@@ -115,13 +115,13 @@ export function ChatAssistant({ initialPropertyId }: { initialPropertyId?: strin
         <div className="mt-6 flex justify-center gap-3">
           <Link
             href="/login"
-            className="inline-flex min-h-11 items-center rounded-xl bg-[#0F766E] px-5 text-sm font-semibold text-white hover:bg-[#115E59]"
+            className="inline-flex min-h-11 items-center rounded-lg bg-[var(--accent-btn)] px-5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-btn-hover)]"
           >
             Sign in
           </Link>
           <Link
             href="/properties"
-            className="inline-flex min-h-11 items-center rounded-xl border border-[var(--border-subtle)] px-5 text-sm font-medium"
+            className="inline-flex min-h-11 items-center rounded-lg border border-[var(--border-subtle)] px-5 text-sm font-medium hover:bg-[var(--bg-muted)]"
           >
             Browse listings
           </Link>
@@ -139,7 +139,7 @@ export function ChatAssistant({ initialPropertyId }: { initialPropertyId?: strin
         <button
           type="button"
           onClick={() => void createNewSession('New rental search')}
-          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-4 text-sm font-semibold text-white hover:bg-[#115E59] cursor-pointer"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent-btn)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-btn-hover)] cursor-pointer"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           <span>New conversation</span>
@@ -186,8 +186,8 @@ export function ChatAssistant({ initialPropertyId }: { initialPropertyId?: strin
         className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-sm"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-muted)] px-5 py-3.5 text-xs">
-          <div className="flex items-center gap-2 font-semibold text-[var(--text-primary)]">
-            <Sparkles className="h-4 w-4 text-[var(--accent-teal-strong)]" aria-hidden="true" />
+          <div className="flex items-center gap-2 font-medium text-[var(--text-primary)]">
+            <Compass className="h-4 w-4 text-[var(--accent-teal-strong)]" strokeWidth={1.65} aria-hidden="true" />
             <span>RentWise Advisory Engine · Verified Catalog & Canonical Pricing</span>
           </div>
           {statusMessage && (
@@ -209,7 +209,7 @@ export function ChatAssistant({ initialPropertyId }: { initialPropertyId?: strin
                     key={prompt}
                     type="button"
                     onClick={() => void sendMessage(prompt)}
-                    className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-3 text-left text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[#0F766E] hover:bg-[var(--bg-teal-soft)] cursor-pointer"
+                    className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-3 text-left text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--brand-sage)] hover:bg-[var(--bg-teal-soft)] cursor-pointer"
                   >
                     {prompt}
                   </button>
@@ -224,9 +224,9 @@ export function ChatAssistant({ initialPropertyId }: { initialPropertyId?: strin
               className={`flex min-w-0 max-w-full flex-col gap-3 ${msg.role === 'USER' ? 'items-end' : 'items-start'}`}
             >
               <div
-                className={`min-w-0 max-w-full sm:max-w-3xl rounded-2xl px-4 py-3.5 text-sm leading-relaxed ${
+                className={`min-w-0 max-w-full sm:max-w-3xl rounded-xl px-4 py-3.5 text-sm leading-relaxed ${
                   msg.role === 'USER'
-                    ? 'bg-[#0F766E] text-white shadow-sm'
+                    ? 'bg-[var(--accent-btn)] text-white'
                     : 'border border-[var(--border-subtle)] bg-[var(--bg-canvas)]'
                 }`}
               >
@@ -358,7 +358,7 @@ export function ChatAssistant({ initialPropertyId }: { initialPropertyId?: strin
               <button
                 type="submit"
                 disabled={!draft.trim()}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-5 text-sm font-semibold text-white hover:bg-[#115E59] disabled:opacity-50 cursor-pointer"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[var(--accent-btn)] px-5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-btn-hover)] disabled:opacity-50 cursor-pointer"
               >
                 <Send className="h-4 w-4" aria-hidden="true" />
                 <span>Send</span>

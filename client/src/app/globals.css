@@ -3,37 +3,57 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg-canvas: #F8FAFC;
+  /* Warm limestone & brick-sage architectural palette */
+  --bg-canvas: #F8F6F0;
   --bg-surface: #FFFFFF;
-  --bg-elevated: #FFFFFF;
-  --bg-muted: #F1F5F9;
-  --bg-teal-soft: #F0FDFA;
-  --text-primary: #0F172A;
-  --text-secondary: #475569;
-  --border-subtle: #E2E8F0;
-  --accent-teal: #0D9488;
-  --accent-teal-strong: #0F766E;
-  --accent-amber: #F59E0B;
-  --accent-amber-ink: #92400E;
-  --accent-amber-bg: #FEF3C7;
-  --danger: #B91C1C;
+  --bg-elevated: #FCFBF8;
+  --bg-muted: #EFECE3;
+  --bg-teal-soft: rgba(125, 156, 101, 0.14);
+
+  --text-primary: #1B1915;
+  --text-secondary: #544F45;
+  --text-muted: #6E675C;
+  --border-subtle: #DFDAD0;
+
+  /* User palette anchors: rgb(125,156,101), rgb(185,54,54), rgb(255,156,76), rgb(255,242,160) */
+  --brand-sage: rgb(125, 156, 101);
+  --brand-brick: rgb(185, 54, 54);
+  --brand-apricot: rgb(255, 156, 76);
+  --brand-cream: rgb(255, 242, 160);
+
+  /* Accessible ink & action shades derived from exact hues */
+  --accent-teal: rgb(125, 156, 101);
+  --accent-teal-strong: #465B35;
+  --accent-btn: #465B35;
+  --accent-btn-hover: #38492A;
+  --accent-amber: rgb(255, 156, 76);
+  --accent-amber-ink: #3B280B;
+  --accent-amber-bg: rgba(255, 242, 160, 0.65);
+  --danger: #B93636;
+
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html.dark {
-  --bg-canvas: #0B1120;
-  --bg-surface: #111827;
-  --bg-elevated: #1E293B;
-  --bg-muted: #1E293B;
-  --bg-teal-soft: #0F2928;
-  --text-primary: #F8FAFC;
-  --text-secondary: #CBD5E1;
-  --border-subtle: #334155;
-  --accent-teal: #14B8A6;
-  --accent-teal-strong: #2DD4BF;
-  --accent-amber: #F59E0B;
-  --accent-amber-ink: #FDE68A;
-  --accent-amber-bg: #451A03;
-  --danger: #FCA5A5;
+  --bg-canvas: #141310;
+  --bg-surface: #1C1A16;
+  --bg-elevated: #25221D;
+  --bg-muted: #26231E;
+  --bg-teal-soft: rgba(125, 156, 101, 0.18);
+
+  --text-primary: #F2EEE6;
+  --text-secondary: #C4BDB0;
+  --text-muted: #9D9587;
+  --border-subtle: #35312A;
+
+  --accent-teal: rgb(125, 156, 101);
+  --accent-teal-strong: #B8D2A4;
+  --accent-btn: #556D41;
+  --accent-btn-hover: #64804D;
+  --accent-amber: rgb(255, 156, 76);
+  --accent-amber-ink: #FFF2A0;
+  --accent-amber-bg: rgba(255, 242, 160, 0.14);
+  --danger: #EE7A7A;
 }
 
 html {
@@ -42,15 +62,30 @@ html {
 }
 
 body {
-  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   text-rendering: optimizeLegibility;
 }
 
-h1, h2, h3, h4 {
-  font-family: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  letter-spacing: -0.02em;
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+}
+
+.font-mono {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+h1 {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+}
+
+h2, h3, h4 {
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 .tabular-nums {
@@ -58,9 +93,29 @@ h1, h2, h3, h4 {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent-teal);
+  outline: 2px solid var(--accent-teal-strong);
   outline-offset: 2px;
 }
+
+@keyframes rw-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rw-enter {
+  animation: rw-enter 220ms var(--ease-out-expo) both;
+}
+
+.rw-stagger-1 { animation-delay: 25ms; }
+.rw-stagger-2 { animation-delay: 50ms; }
+.rw-stagger-3 { animation-delay: 75ms; }
+.rw-stagger-4 { animation-delay: 100ms; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

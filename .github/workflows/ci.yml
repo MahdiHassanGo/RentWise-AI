@@ -38,6 +38,8 @@ jobs:
           --health-retries 5
     env:
       NODE_ENV: test
+      APP_ORIGIN: http://127.0.0.1:3000
+      CORS_ORIGIN: http://localhost:3000,http://127.0.0.1:3000
       DATABASE_URL: postgresql://rentwise:rentwise_ci_password@localhost:5432/rentwise_test?schema=public
       TEST_DATABASE_URL: postgresql://rentwise:rentwise_ci_password@localhost:5432/rentwise_test?schema=public
       REDIS_URL: redis://localhost:6379
@@ -88,7 +90,7 @@ jobs:
           cd ..
           (cd backend && bun src/server.ts &)
           (cd client && bun run start &)
-          for i in $(seq 1 30); do curl -sf http://127.0.0.1:3000/ >/dev/null && break || sleep 1; done
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4000/api/v1/health/ready >/dev/null && curl -sf http://127.0.0.1:3000/ >/dev/null && break || sleep 1; done
           cd client && bun run test:e2e
 
   security-scans:
@@ -114,7 +116,7 @@ jobs:
             --lockfile=bun.lock
 
       - name: Trivy FS & SBOM (CycloneDX)
-        uses: aquasecurity/trivy-action@0.30.0
+        uses: aquasecurity/trivy-action@6c175e9c4083a92bbca2f9724c8a5e33bc2d97a5 # v0.30.0
         with:
           scan-type: fs
           format: cyclonedx
@@ -123,7 +125,7 @@ jobs:
           exit-code: '1'
 
       - name: Upload SBOM artifact
-        uses: actions/upload-artifact@ea165f8d65b6e75b54044f792e03e76f55c70eaf # v4.6.2
+        uses: actions/upload-artifact@ea165f8d65b6e75b54044f792e03e76f55c70ea2 # v4.6.2
         with:
           name: sbom-cyclonedx
           path: sbom-cyclonedx.json

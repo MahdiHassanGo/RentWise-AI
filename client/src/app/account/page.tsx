@@ -22,7 +22,7 @@ export default function AccountPage() {
     return (
       <div className="mx-auto max-w-xl px-4 py-14 text-center">
         <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 shadow-sm">
-          <h1 className="text-2xl font-bold">Account & Privacy</h1>
+          <h1 className="font-display text-3xl font-normal text-[var(--text-primary)]">Account & Privacy</h1>
           <p className="mt-2 text-sm text-[var(--text-secondary)]">
             Sign in to manage email verification, saved conversations, or permanent account deletion.
           </p>
@@ -73,7 +73,7 @@ export default function AccountPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-8 px-4 py-8 sm:px-6">
       <div className="border-b border-[var(--border-subtle)] pb-4">
-        <h1 className="text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">Account & Privacy</h1>
+        <h1 className="font-display text-3xl font-normal text-[var(--text-primary)] sm:text-4xl">Account & Privacy</h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
           Signed in as {user.displayName} ({user.email}) · Role: {user.role}
         </p>
@@ -102,15 +102,17 @@ export default function AccountPage() {
             <label htmlFor="verify-token" className="sr-only">
               Verification token
             </label>
-            <input
-              id="verify-token"
-              type="text"
-              required
-              value={verifyToken}
-              onChange={(e) => setVerifyToken(e.target.value)}
-              placeholder="Paste verification token"
-              className="flex-1 min-h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 text-sm"
-            />
+            <div className="rw-focus-line flex-1">
+              <input
+                id="verify-token"
+                type="text"
+                required
+                value={verifyToken}
+                onChange={(e) => setVerifyToken(e.target.value)}
+                placeholder="Paste verification token"
+                className="w-full min-h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 text-sm"
+              />
+            </div>
             <button
               type="submit"
               className="inline-flex min-h-11 items-center rounded-lg bg-[var(--accent-btn)] px-5 text-sm font-medium text-white hover:bg-[var(--accent-btn-hover)] cursor-pointer"
@@ -130,15 +132,17 @@ export default function AccountPage() {
           <label htmlFor="delete-pwd" className="sr-only">
             Confirm password to delete account
           </label>
-          <input
-            id="delete-pwd"
-            type="password"
-            required
-            value={deletePassword}
-            onChange={(e) => setDeletePassword(e.target.value)}
-            placeholder="Current password"
-            className="flex-1 min-h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 text-sm"
-          />
+            <div className="rw-focus-line flex-1">
+              <input
+                id="delete-pwd"
+                type="password"
+                required
+                value={deletePassword}
+                onChange={(e) => setDeletePassword(e.target.value)}
+                placeholder="Current password"
+                className="w-full min-h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 text-sm"
+              />
+            </div>
           <button
             type="submit"
             className="inline-flex min-h-11 items-center rounded-lg bg-[var(--danger-solid)] px-5 text-sm font-medium text-white hover:bg-[var(--danger-solid-hover)] cursor-pointer"

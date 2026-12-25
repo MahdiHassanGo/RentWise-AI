@@ -36,7 +36,7 @@ function CompareContent() {
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-5">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
+          <h1 className="font-display text-3xl font-normal text-[var(--text-primary)] sm:text-4xl">
             Compare Residences (2–4 Listings)
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
@@ -45,7 +45,7 @@ function CompareContent() {
         </div>
         <Link
           href="/properties"
-          className="inline-flex min-h-11 items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-sm font-semibold hover:bg-[var(--bg-muted)]"
+          className="inline-flex min-h-11 items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-sm font-medium transition-colors duration-150 hover:bg-[var(--bg-muted)]"
         >
           Manage Selection
         </Link>
@@ -68,71 +68,79 @@ function CompareContent() {
         <>
           <section
             aria-label="Preference weighting controls"
-            className="grid gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-4"
+            className="grid gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-card)] sm:grid-cols-2 lg:grid-cols-4"
           >
             <div>
-              <label htmlFor="cmp-budget" className="block text-xs font-semibold">
+              <label htmlFor="cmp-budget" className="block text-xs font-medium text-[var(--text-secondary)]">
                 Target Monthly Cap (BDT)
               </label>
-              <input
-                id="cmp-budget"
-                type="number"
-                min={0}
-                step={500}
-                value={maxTotalMonthlyCost}
-                onChange={(e) => setMaxTotalMonthlyCost(e.target.value)}
-                placeholder="e.g. 35000"
-                className="mt-1.5 w-full min-h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-sm tabular-nums"
-              />
+              <div className="rw-focus-line mt-1.5">
+                <input
+                  id="cmp-budget"
+                  type="number"
+                  min={0}
+                  step={500}
+                  value={maxTotalMonthlyCost}
+                  onChange={(e) => setMaxTotalMonthlyCost(e.target.value)}
+                  placeholder="e.g. 35000"
+                  className="w-full min-h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-sm tabular-nums"
+                />
+              </div>
             </div>
             <div>
-              <label htmlFor="cmp-size" className="block text-xs font-semibold">
+              <label htmlFor="cmp-size" className="block text-xs font-medium text-[var(--text-secondary)]">
                 Target Size (sqft)
               </label>
-              <input
-                id="cmp-size"
-                type="number"
-                min={100}
-                step={50}
-                value={targetAreaSqft}
-                onChange={(e) => setTargetAreaSqft(e.target.value)}
-                placeholder="e.g. 1000"
-                className="mt-1.5 w-full min-h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-sm tabular-nums"
-              />
+              <div className="rw-focus-line mt-1.5">
+                <input
+                  id="cmp-size"
+                  type="number"
+                  min={100}
+                  step={50}
+                  value={targetAreaSqft}
+                  onChange={(e) => setTargetAreaSqft(e.target.value)}
+                  placeholder="e.g. 1000"
+                  className="w-full min-h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-sm tabular-nums"
+                />
+              </div>
             </div>
             <div>
-              <label htmlFor="cmp-area" className="block text-xs font-semibold">
+              <label htmlFor="cmp-area" className="block text-xs font-medium text-[var(--text-secondary)]">
                 Preferred Neighborhood
               </label>
-              <select
-                id="cmp-area"
-                value={neighborhood}
-                onChange={(e) => setNeighborhood(e.target.value)}
-                className="mt-1.5 w-full min-h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-sm"
-              >
-                <option value="">No preference</option>
-                {DHAKA_NEIGHBORHOODS.map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </select>
+              <div className="rw-focus-line mt-1.5">
+                <select
+                  id="cmp-area"
+                  value={neighborhood}
+                  onChange={(e) => setNeighborhood(e.target.value)}
+                  className="w-full min-h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-sm"
+                >
+                  <option value="">No preference</option>
+                  {DHAKA_NEIGHBORHOODS.map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
             <div>
-              <label htmlFor="cmp-furnishing" className="block text-xs font-semibold">
+              <label htmlFor="cmp-furnishing" className="block text-xs font-medium text-[var(--text-secondary)]">
                 Preferred Furnishing
               </label>
-              <select
-                id="cmp-furnishing"
-                value={preferredFurnishing}
-                onChange={(e) => setPreferredFurnishing(e.target.value)}
-                className="mt-1.5 w-full min-h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-sm"
-              >
-                <option value="">Any</option>
-                <option value="FURNISHED">Furnished</option>
-                <option value="SEMI_FURNISHED">Semi-furnished</option>
-                <option value="UNFURNISHED">Unfurnished</option>
-              </select>
+              <div className="rw-focus-line mt-1.5">
+                <select
+                  id="cmp-furnishing"
+                  value={preferredFurnishing}
+                  onChange={(e) => setPreferredFurnishing(e.target.value)}
+                  className="w-full min-h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-sm"
+                >
+                  <option value="">Any</option>
+                  <option value="FURNISHED">Furnished</option>
+                  <option value="SEMI_FURNISHED">Semi-furnished</option>
+                  <option value="UNFURNISHED">Unfurnished</option>
+                </select>
+              </div>
             </div>
           </section>
 

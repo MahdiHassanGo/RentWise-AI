@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { ViewfinderBrackets } from './motion-primitives';
 
 export function PropertyGallery({
   title,
@@ -15,13 +16,14 @@ export function PropertyGallery({
 
   return (
     <div className="space-y-3">
-      <div className="relative aspect-[3/2] w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-muted)] shadow-sm">
+      <div className="rw-viewfinder relative aspect-[3/2] w-full overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-muted)] shadow-[var(--shadow-card)]">
+        <ViewfinderBrackets color="var(--brand-cream)" />
         <img
           src={activeSrc}
           alt={`${title} residence photo ${selected + 1}`}
-          className="h-full w-full object-cover"
+          className="h-full w-full object-cover transition-opacity duration-200"
         />
-        <span className="absolute bottom-3 left-3 rounded-lg bg-[#131B2E]/85 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
+        <span className="absolute bottom-3 left-3 max-w-[calc(100%-24px)] truncate rounded-md bg-[#131B2E]/85 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
           Illustrative Residence Photo · Confirm finishes with provider
         </span>
       </div>
@@ -35,10 +37,10 @@ export function PropertyGallery({
               onClick={() => setSelected(idx)}
               aria-label={`View photo ${idx + 1}`}
               aria-current={selected === idx}
-              className={`h-16 w-24 shrink-0 overflow-hidden rounded-lg border-2 cursor-pointer transition-[border-color,opacity] duration-150 ${
+              className={`h-16 w-24 shrink-0 overflow-hidden rounded-lg border-2 cursor-pointer transition-[border-color,opacity,transform] duration-150 ${
                 selected === idx
-                  ? 'border-[var(--accent-teal-strong)]'
-                  : 'border-[var(--border-subtle)] opacity-75 hover:opacity-100'
+                  ? 'border-[var(--accent-teal-strong)] opacity-100'
+                  : 'border-[var(--border-subtle)] opacity-70 hover:opacity-100'
               }`}
             >
               <img src={src} alt="" className="h-full w-full object-cover" />

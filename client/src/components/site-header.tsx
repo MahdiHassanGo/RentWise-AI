@@ -17,7 +17,12 @@ import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useCompareIds } from '@/lib/compare-store';
 import { BrandLogo } from './brand-logo';
-import { ARCHITECT_EASE, ScrollProgressRule } from './motion-primitives';
+import {
+  ARCHITECT_EASE,
+  attachDirectionFillHandlers,
+  ScrollProgressRule,
+  SwellingRingDot,
+} from './motion-primitives';
 import { ThemeToggle } from './theme-toggle';
 
 export function SiteHeader() {
@@ -25,6 +30,7 @@ export function SiteHeader() {
   const { user, logout } = useAuth();
   const { ids } = useCompareIds();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const fillHandlers = attachDirectionFillHandlers();
 
   const navItems = [
     { href: '/properties', label: 'Explore', icon: Compass },
@@ -49,7 +55,7 @@ export function SiteHeader() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative inline-flex min-h-11 items-center gap-2 rounded-lg px-3.5 py-2 text-sm transition-[background-color] duration-150 ${
+                className={`relative isolate inline-flex min-h-10 items-center gap-2 rounded-lg px-3.5 py-2 text-sm transition-colors duration-150 ${
                   active
                     ? 'font-medium text-[var(--accent-teal-strong)]'
                     : 'font-normal text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]'
@@ -60,18 +66,23 @@ export function SiteHeader() {
                     layoutId="nav-active-pill"
                     transition={{ duration: 0.24, ease: ARCHITECT_EASE }}
                     aria-hidden="true"
-                    className="absolute inset-0 -z-10 rounded-lg bg-[var(--bg-teal-soft)]"
+                    className="absolute inset-0 -z-10 rounded-lg border border-[var(--brand-cerulean)]/25 bg-[var(--bg-teal-soft)]"
                   />
                 )}
                 <Icon className="h-4 w-4 shrink-0" strokeWidth={1.65} aria-hidden="true" />
-                <span>{item.label}</span>
+                <span className="rw-built-underline" data-active={active ? 'true' : undefined}>
+                  {item.label}
+                </span>
+                {item.href === '/compare' && ids.length > 0 && (
+                  <SwellingRingDot burstKey={ids.length} className="text-[var(--accent-teal-strong)]" />
+                )}
               </Link>
             );
           })}
           {user?.role === 'ADMIN' && (
             <Link
               href="/admin"
-              className={`relative inline-flex min-h-11 items-center gap-2 rounded-lg px-3.5 py-2 text-sm transition-[background-color] duration-150 ${
+              className={`relative isolate inline-flex min-h-10 items-center gap-2 rounded-lg px-3.5 py-2 text-sm transition-colors duration-150 ${
                 pathname.startsWith('/admin')
                   ? 'font-medium text-[var(--accent-teal-strong)]'
                   : 'font-normal text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]'
@@ -120,7 +131,8 @@ export function SiteHeader() {
               </Link>
               <Link
                 href="/register"
-                className="inline-flex min-h-11 items-center rounded-lg bg-[var(--accent-btn)] px-4 text-sm font-medium text-white shadow-sm transition-[background-color,transform] duration-150 hover:bg-[var(--accent-btn-hover)] active:scale-[0.985]"
+                {...fillHandlers}
+                className="rw-dir-fill inline-flex min-h-10 items-center rounded-lg bg-[var(--accent-btn)] px-4 text-sm font-medium text-white shadow-sm transition-transform duration-150 active:scale-[0.98]"
               >
                 Get started
               </Link>

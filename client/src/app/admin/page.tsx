@@ -1,7 +1,9 @@
 'use client';
 
+import { motion } from 'framer-motion';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { ARCHITECT_EASE } from '@/components/motion-primitives';
 import { useAuth } from '@/hooks/useAuth';
 import { apiFetch } from '@/lib/api';
 
@@ -9,6 +11,16 @@ export default function AdminPage() {
   const { user, loading } = useAuth();
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<'properties' | 'reviews' | 'index' | 'audit'>('reviews');
+  const [openAuditId, setOpenAuditId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!openAuditId) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenAuditId(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [openAuditId]);
 
   const propsQuery = useQuery({
     queryKey: ['admin-properties'],
@@ -110,8 +122,8 @@ export default function AdminPage() {
   if (!user || user.role !== 'ADMIN') {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 shadow-sm">
-          <h1 className="text-2xl font-bold">Restricted Admin Console</h1>
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8">
+          <h1 className="font-display text-3xl font-normal">Restricted Admin Console</h1>
           <p className="mt-2 text-sm text-[var(--text-secondary)]">
             Administrator credentials verified with MFA are required to access governance tools.
           </p>
@@ -123,7 +135,7 @@ export default function AdminPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
       <div>
-        <h1 className="text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
+        <h1 className="font-display text-3xl font-normal text-[var(--text-primary)] sm:text-4xl">
           Admin Governance Console
         </h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
@@ -131,7 +143,7 @@ export default function AdminPage() {
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-2 border-b border-[var(--border-subtle)] pb-3">
+      <div className="flex flex-wrap gap-1.5 border-b border-[var(--border-subtle)] pb-3">
         {(
           [
             ['reviews', 'Review Moderation'],
@@ -144,13 +156,21 @@ export default function AdminPage() {
             key={key}
             type="button"
             onClick={() => setTab(key)}
-            className={`min-h-10 rounded-lg px-4 text-sm font-medium transition-colors duration-150 cursor-pointer ${
+            className={`relative isolate min-h-10 rounded-lg px-4 text-sm font-medium transition-colors duration-150 cursor-pointer ${
               tab === key
-                ? 'bg-[var(--accent-btn)] text-white'
+                ? 'text-white'
                 : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-muted)]'
             }`}
           >
-            {label}
+            {tab === key && (
+              <motion.span
+                layoutId="admin-tab-pill"
+                transition={{ duration: 0.22, ease: ARCHITECT_EASE }}
+                aria-hidden="true"
+                className="absolute inset-0 -z-10 rounded-lg bg-[var(--accent-btn)]"
+              />
+            )}
+            <span>{label}</span>
           </button>
         ))}
       </div>
@@ -268,31 +288,44 @@ export default function AdminPage() {
       )}
 
       {tab === 'audit' && (
-        <div className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-sm">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-[var(--border-subtle)] bg-[var(--bg-muted)]">
-              <tr>
-                <th className="p-3.5">Time</th>
-                <th className="p-3.5">Action</th>
-                <th className="p-3.5">Target</th>
-                <th className="p-3.5">Outcome</th>
-                <th className="p-3.5">Request ID</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--border-subtle)]">
-              {(auditQuery.data?.data ?? []).map((a) => (
-                <tr key={a.id}>
-                  <td className="p-3.5 text-xs tabular-nums">
-                    {new Date(a.createdAt).toLocaleString()}
-                  </td>
-                  <td className="p-3.5 font-medium">{a.action}</td>
-                  <td className="p-3.5 text-xs">{a.targetType}</td>
-                  <td className="p-3.5">{a.outcome}</td>
-                  <td className="p-3.5 font-mono text-xs">{a.requestId}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)]">
+          <div className="grid grid-cols-[1.2fr_1.4fr_0.8fr_0.8fr] gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-muted)] px-4 py-3 text-xs font-semibold text-[var(--text-secondary)]">
+            <span>Time</span>
+            <span>Action</span>
+            <span>Target</span>
+            <span className="text-right">Outcome</span>
+          </div>
+          <div className="divide-y divide-[var(--border-subtle)]">
+            {(auditQuery.data?.data ?? []).map((a) => {
+              const isOpen = openAuditId === a.id;
+              return (
+                <div key={a.id}>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenAuditId(isOpen ? null : a.id)}
+                    className="grid w-full grid-cols-[1.2fr_1.4fr_0.8fr_0.8fr] items-center gap-3 px-4 py-3 text-left text-sm transition-colors duration-150 hover:bg-[var(--bg-canvas)] cursor-pointer"
+                  >
+                    <span className="text-xs tabular-nums text-[var(--text-secondary)]">
+                      {new Date(a.createdAt).toLocaleString()}
+                    </span>
+                    <span className="truncate font-medium text-[var(--text-primary)]">{a.action}</span>
+                    <span className="truncate text-xs text-[var(--text-secondary)]">{a.targetType}</span>
+                    <span className="text-right font-mono text-xs">{a.outcome}</span>
+                  </button>
+                  <div className="rw-ticket-panel" data-open={isOpen ? 'true' : 'false'}>
+                    <div className="rw-ticket-inner">
+                      <div className="mx-4 rw-ticket-perforation" aria-hidden="true" />
+                      <div className="flex flex-wrap items-center justify-between gap-2 bg-[var(--bg-canvas)]/70 px-4 py-3 font-mono text-xs text-[var(--text-secondary)]">
+                        <span>Request ID: {a.requestId}</span>
+                        <span>Entry ID: {a.id}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>

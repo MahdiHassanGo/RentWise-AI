@@ -13,6 +13,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import { CostBreakdown } from '@/components/cost-breakdown';
+import { SplitActionButton, SwellingRingDot } from '@/components/motion-primitives';
 import { PropertyGallery } from '@/components/property-gallery';
 import { ReviewSection } from '@/components/review-carousel';
 import { ReviewSummaryCard } from '@/components/review-summary';
@@ -62,7 +63,7 @@ export default function PropertyDetailPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-10 px-4 py-8 sm:px-6">
       <nav aria-label="Breadcrumb" className="text-xs font-medium text-[var(--text-secondary)]">
-        <Link href="/properties" className="hover:text-[var(--accent-teal-strong)] hover:underline">
+        <Link href="/properties" className="rw-built-underline hover:text-[var(--accent-teal-strong)]">
           Explore
         </Link>{' '}
         / <span>{property.neighborhood}</span> /{' '}
@@ -75,15 +76,19 @@ export default function PropertyDetailPage() {
         <div className="space-y-5">
           <div className="flex flex-wrap items-center gap-2">
             <span
-              className={`rounded-md px-3 py-1 text-xs font-medium ${
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium ${
                 property.status === 'AVAILABLE'
                   ? 'bg-[var(--accent-btn)] text-white'
                   : 'bg-[var(--danger-solid)] text-white'
               }`}
             >
-              {property.status === 'AVAILABLE' ? 'Available' : 'Unavailable'}
+              <SwellingRingDot
+                live={property.status === 'AVAILABLE'}
+                className={property.status === 'AVAILABLE' ? 'text-[var(--brand-chartreuse)]' : 'text-white/80'}
+              />
+              <span>{property.status === 'AVAILABLE' ? 'Available' : 'Unavailable'}</span>
             </span>
-            <span className="rounded-full bg-[var(--bg-muted)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)]">
+            <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-muted)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)]">
               Min lease: {property.minimumLeaseMonths} months
             </span>
           </div>
@@ -180,17 +185,33 @@ export default function PropertyDetailPage() {
           </div>
 
           <div className="flex flex-wrap gap-3 pt-1">
-            <Link
+            <SplitActionButton
               href={`/chat?propertyId=${property.id}`}
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--accent-btn)] px-5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-btn-hover)]"
-            >
-              <MessageSquareText className="h-4 w-4" strokeWidth={1.65} aria-hidden="true" />
-              <span>Ask AI Advisor about this listing</span>
-            </Link>
+              label="Ask AI Advisor about this listing"
+              icon={<MessageSquareText className="h-4 w-4 shrink-0" strokeWidth={1.65} aria-hidden="true" />}
+              menuLabel="Quick AI Advisor prompts for this listing"
+              options={[
+                {
+                  label: 'Cost & move-in breakdown',
+                  description: 'Review monthly fees, deposit, and missing items',
+                  href: `/chat?propertyId=${property.id}`,
+                },
+                {
+                  label: 'Compare with alternatives',
+                  description: 'Evaluate nearby options in the comparison matrix',
+                  href: `/compare`,
+                },
+                {
+                  label: 'Explore more in area',
+                  description: `Browse other homes in ${property.neighborhood}`,
+                  href: `/properties?neighborhood=${encodeURIComponent(property.neighborhood)}`,
+                },
+              ]}
+            />
             <button
               type="button"
               onClick={() => toggleCompare(property.id)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-sm font-medium hover:bg-[var(--bg-muted)] cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-sm font-medium transition-colors duration-150 hover:bg-[var(--bg-muted)] cursor-pointer"
             >
               <Scale className="h-4 w-4 text-[var(--accent-teal-strong)]" strokeWidth={1.65} aria-hidden="true" />
               <span>{isCompared ? 'In Compare List' : 'Add to Compare'}</span>

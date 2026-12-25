@@ -1,5 +1,6 @@
 'use client';
 
+import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { Star } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -7,6 +8,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { apiFetch } from '@/lib/api';
 import { formatEnumLabel } from '@/lib/formatting';
 import type { ReviewItem } from '@/lib/schemas';
+import { ARCHITECT_EASE } from './motion-primitives';
 
 export function ReviewSection({ propertyId }: { propertyId: string }) {
   const { user } = useAuth();
@@ -60,7 +62,7 @@ export function ReviewSection({ propertyId }: { propertyId: string }) {
       </div>
 
       {payload && payload.totalApproved > 0 && (
-        <div className="grid gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-sm">
+        <div className="grid gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-card)]">
           {[5, 4, 3, 2, 1].map((stars) => {
             const count = payload.distribution[String(stars)] ?? 0;
             const pct = payload.totalApproved > 0 ? Math.round((count / payload.totalApproved) * 100) : 0;
@@ -68,8 +70,12 @@ export function ReviewSection({ propertyId }: { propertyId: string }) {
               <div key={stars} className="flex items-center gap-3 text-xs">
                 <span className="w-12 font-medium tabular-nums">{stars} star</span>
                 <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--bg-muted)]">
-                  <div
-                    className="h-full rounded-full bg-[var(--brand-cerulean)]"
+                  <motion.div
+                    initial={{ scaleX: 0 }}
+                    whileInView={{ scaleX: 1 }}
+                    viewport={{ once: true, amount: 'some' }}
+                    transition={{ duration: 0.42, ease: ARCHITECT_EASE }}
+                    className="h-full origin-left rounded-full bg-[var(--brand-cerulean)]"
                     style={{ width: `${pct}%` }}
                   />
                 </div>
@@ -170,20 +176,22 @@ export function ReviewSection({ propertyId }: { propertyId: string }) {
             </div>
 
             <div>
-              <label htmlFor="rev-content" className="block text-xs font-semibold">
+              <label htmlFor="rev-content" className="block text-xs font-medium text-[var(--text-secondary)]">
                 Review notes (minimum 15 characters)
               </label>
-              <textarea
-                id="rev-content"
-                rows={3}
-                minLength={15}
-                maxLength={1200}
-                required
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                placeholder="Describe factual observations regarding water pressure, maintenance response, elevator reliability, or transit convenience."
-                className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-sm"
-              />
+              <div className="rw-focus-line mt-1.5">
+                <textarea
+                  id="rev-content"
+                  rows={3}
+                  minLength={15}
+                  maxLength={1200}
+                  required
+                  value={content}
+                  onChange={(e) => setContent(e.target.value)}
+                  placeholder="Describe factual observations regarding water pressure, maintenance response, elevator reliability, or transit convenience."
+                  className="rw-resizing-field w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-sm"
+                />
+              </div>
             </div>
 
             {submitMutation.isError && (

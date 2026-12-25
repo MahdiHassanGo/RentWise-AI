@@ -10,7 +10,7 @@ function ChatPageContent() {
   return (
     <div className="mx-auto max-w-7xl space-y-5 px-4 py-8 sm:px-6">
       <div className="border-b border-[var(--border-subtle)] pb-4">
-        <h1 className="text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
+        <h1 className="font-display text-3xl font-normal text-[var(--text-primary)] sm:text-4xl">
           RentWise AI Advisor
         </h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">

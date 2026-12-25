@@ -267,9 +267,14 @@ export function ResidenceScene() {
     resizeObserver.observe(container);
 
     let rafId = 0;
+    let isVisible = true;
     const startTime = performance.now();
 
     const renderFrame = (now: number) => {
+      if (!isVisible || document.hidden) {
+        rafId = 0;
+        return;
+      }
       const elapsed = (now - startTime) * 0.001;
       const idleYaw = reducedMotion ? 0 : Math.sin(elapsed * 0.35) * 0.14;
       const targetY = idleYaw + dragYaw + pointerX * 0.18;
@@ -287,10 +292,32 @@ export function ResidenceScene() {
       }
     };
 
+    const resumeLoop = () => {
+      if (!reducedMotion && isVisible && !document.hidden && !rafId) {
+        rafId = requestAnimationFrame(renderFrame);
+      }
+    };
+
+    const visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        isVisible = Boolean(entries[0]?.isIntersecting);
+        if (isVisible) resumeLoop();
+      },
+      { threshold: 0.05 },
+    );
+    visibilityObserver.observe(container);
+
+    const onVisibilityChange = () => {
+      if (!document.hidden) resumeLoop();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
     renderFrame(startTime);
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
+      visibilityObserver.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       resizeObserver.disconnect();
       container.removeEventListener('pointerdown', onPointerDown);
       container.removeEventListener('pointermove', onPointerMove);
@@ -315,11 +342,16 @@ export function ResidenceScene() {
   }
 
   return (
-    <div
-      ref={containerRef}
-      role="img"
-      aria-label="Interactive 3D architectural model of terraced Dhaka lakeside residences"
-      className="aspect-[4/3] w-full cursor-grab touch-none bg-[var(--brand-cream)] active:cursor-grabbing dark:bg-[#111829]"
-    />
+    <div className="relative aspect-[4/3] w-full bg-[var(--brand-cream)] dark:bg-[#111829]">
+      <div
+        ref={containerRef}
+        role="img"
+        aria-label="Interactive 3D architectural model of terraced Dhaka lakeside residences"
+        className="h-full w-full cursor-grab touch-none active:cursor-grabbing"
+      />
+      <span className="pointer-events-none absolute bottom-3 left-3 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 px-2.5 py-1 font-mono text-[11px] text-[var(--text-secondary)] backdrop-blur-sm">
+        Drag to rotate · Dhaka massing
+      </span>
+    </div>
   );
 }

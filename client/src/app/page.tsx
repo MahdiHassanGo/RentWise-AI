@@ -8,9 +8,13 @@ import { useRef, useState } from 'react';
 import { ArrowRight, MapPin, MessageSquareText, Scale, Search } from 'lucide-react';
 import {
   ARCHITECT_EASE,
+  attachDirectionFillHandlers,
+  CardSlideIn,
   MaskedHeadline,
   RevealBlock,
   ScrollHeading,
+  SpinningStamp,
+  ViewfinderBrackets,
 } from '@/components/motion-primitives';
 import { PropertyCard } from '@/components/property-card';
 import { useProperties } from '@/hooks/useProperties';
@@ -32,6 +36,30 @@ const ResidenceScene = dynamic(
 
 const POPULAR_AREAS = ['Dhanmondi', 'Gulshan', 'Banani', 'Uttara', 'Bashundhara', 'Mirpur'];
 
+const WORKFLOW_STEPS = [
+  {
+    step: '01',
+    title: 'Canonical monthly totals',
+    body: 'See base rent, service charge, utilities, deposit, and one-time move-in fees together in BDT.',
+    href: '/properties',
+    cta: 'Browse listings',
+  },
+  {
+    step: '02',
+    title: 'Side-by-side comparison',
+    body: 'Rank 2 to 4 homes against your monthly cap, target size, neighborhood, and furnishing.',
+    href: '/compare',
+    cta: 'Open matrix',
+  },
+  {
+    step: '03',
+    title: 'Source-cited AI guidance',
+    body: 'Ask natural questions and inspect the exact listing records and reviews behind every answer.',
+    href: '/chat',
+    cta: 'Ask advisor',
+  },
+];
+
 export default function HomePage() {
   const router = useRouter();
   const heroRef = useRef<HTMLElement | null>(null);
@@ -39,14 +67,15 @@ export default function HomePage() {
     target: heroRef,
     offset: ['start start', 'end start'],
   });
-  const sceneY = useTransform(scrollYProgress, [0, 1], [0, 32]);
-  const sceneScale = useTransform(scrollYProgress, [0, 1], [1, 0.97]);
+  const sceneY = useTransform(scrollYProgress, [0, 1], [0, 28]);
+  const sceneScale = useTransform(scrollYProgress, [0, 1], [1, 0.975]);
 
   const [neighborhood, setNeighborhood] = useState('');
   const [budget, setBudget] = useState('');
   const [beds, setBeds] = useState('');
 
   const { data, isLoading } = useProperties({ limit: 6, status: 'AVAILABLE', sort: 'newest' });
+  const fillHandlers = attachDirectionFillHandlers();
 
   const handleQuickSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,22 +91,22 @@ export default function HomePage() {
       {/* Hero */}
       <section
         ref={heroRef}
-        className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+        className="rw-draft-grid border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]"
       >
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1.06fr_0.94fr] lg:py-20">
           <div className="space-y-6">
             <MaskedHeadline
               text="Rent with total cost clarity across Dhaka."
-              className="text-4xl font-normal tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-[62px] lg:leading-[1.04]"
+              className="text-4xl font-normal tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-[62px] lg:leading-[1.03]"
             />
 
             <motion.p
               initial={{ opacity: 1, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.42, delay: 0.14, ease: ARCHITECT_EASE }}
-              className="max-w-md text-base leading-relaxed text-[var(--text-secondary)]"
+              className="max-w-lg text-base leading-relaxed text-[var(--text-secondary)]"
             >
-              Browse Dhaka apartments with real monthly and move-in costs upfront.
+              Browse Dhaka apartments with real monthly and move-in costs upfront. Compare listings fairly and inspect the sources behind every recommendation.
             </motion.p>
 
             {/* Quick search */}
@@ -86,7 +115,7 @@ export default function HomePage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.46, delay: 0.2, ease: ARCHITECT_EASE }}
               onSubmit={handleQuickSearch}
-              className="grid gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 sm:grid-cols-[1fr_1fr_0.85fr_auto]"
+              className="grid gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 shadow-[var(--shadow-card)] sm:grid-cols-[1fr_1fr_0.85fr_auto]"
             >
               <div>
                 <label
@@ -95,19 +124,21 @@ export default function HomePage() {
                 >
                   Neighborhood
                 </label>
-                <select
-                  id="home-area"
-                  value={neighborhood}
-                  onChange={(e) => setNeighborhood(e.target.value)}
-                  className="mt-1.5 w-full min-h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)]"
-                >
-                  <option value="">Any area</option>
-                  {DHAKA_NEIGHBORHOODS.map((n) => (
-                    <option key={n} value={n}>
-                      {n}
-                    </option>
-                  ))}
-                </select>
+                <div className="rw-focus-line mt-1.5">
+                  <select
+                    id="home-area"
+                    value={neighborhood}
+                    onChange={(e) => setNeighborhood(e.target.value)}
+                    className="w-full min-h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--border-strong)]"
+                  >
+                    <option value="">Any area</option>
+                    {DHAKA_NEIGHBORHOODS.map((n) => (
+                      <option key={n} value={n}>
+                        {n}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
               <div>
                 <label
@@ -116,16 +147,18 @@ export default function HomePage() {
                 >
                   Max Monthly (BDT)
                 </label>
-                <input
-                  id="home-budget"
-                  type="number"
-                  min={0}
-                  step={500}
-                  value={budget}
-                  onChange={(e) => setBudget(e.target.value)}
-                  placeholder="35000"
-                  className="mt-1.5 w-full min-h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-sm tabular-nums text-[var(--text-primary)]"
-                />
+                <div className="rw-focus-line mt-1.5">
+                  <input
+                    id="home-budget"
+                    type="number"
+                    min={0}
+                    step={500}
+                    value={budget}
+                    onChange={(e) => setBudget(e.target.value)}
+                    placeholder="35000"
+                    className="w-full min-h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-sm tabular-nums text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--border-strong)]"
+                  />
+                </div>
               </div>
               <div>
                 <label
@@ -134,28 +167,30 @@ export default function HomePage() {
                 >
                   Min Bedrooms
                 </label>
-                <select
-                  id="home-beds"
-                  value={beds}
-                  onChange={(e) => setBeds(e.target.value)}
-                  className="mt-1.5 w-full min-h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)]"
-                >
-                  <option value="">Any</option>
-                  <option value="0">Studio+</option>
-                  <option value="1">1+</option>
-                  <option value="2">2+</option>
-                  <option value="3">3+</option>
-                </select>
+                <div className="rw-focus-line mt-1.5">
+                  <select
+                    id="home-beds"
+                    value={beds}
+                    onChange={(e) => setBeds(e.target.value)}
+                    className="w-full min-h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--border-strong)]"
+                  >
+                    <option value="">Any</option>
+                    <option value="0">Studio+</option>
+                    <option value="1">1+</option>
+                    <option value="2">2+</option>
+                    <option value="3">3+</option>
+                  </select>
+                </div>
               </div>
               <div className="flex items-end">
-                <motion.button
-                  whileTap={{ scale: 0.98 }}
+                <button
                   type="submit"
-                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[var(--accent-btn)] px-5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-btn-hover)] cursor-pointer"
+                  {...fillHandlers}
+                  className="rw-dir-fill inline-flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[var(--accent-btn)] px-5 text-sm font-medium text-white transition-transform duration-150 active:scale-[0.98] cursor-pointer"
                 >
                   <Search className="h-4 w-4 shrink-0" strokeWidth={1.65} aria-hidden="true" />
                   <span>Find Homes</span>
-                </motion.button>
+                </button>
               </div>
             </motion.form>
           </div>
@@ -165,16 +200,27 @@ export default function HomePage() {
             initial={{ opacity: 1, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.48, delay: 0.08, ease: ARCHITECT_EASE }}
-            className="relative overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--brand-cream)] dark:bg-[#111829]"
+            className="relative"
           >
-            <ResidenceScene />
+            <div
+              data-always="true"
+              className="rw-viewfinder relative overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--brand-cream)] shadow-[var(--shadow-card)] dark:bg-[#111829]"
+            >
+              <ViewfinderBrackets color="var(--accent-teal-strong)" />
+              <ResidenceScene />
+            </div>
+            <SpinningStamp
+              label="DHAKA · COST LEDGER · BDT · RENTWISE · "
+              sublabel="BDT"
+              className="absolute -right-5 -top-7 hidden sm:block"
+            />
           </motion.div>
         </div>
       </section>
 
       {/* Neighborhoods */}
       <section aria-labelledby="neighborhoods-heading" className="mx-auto max-w-7xl px-4 pt-14 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <ScrollHeading
             id="neighborhoods-heading"
             text="Neighborhoods"
@@ -182,24 +228,60 @@ export default function HomePage() {
           />
           <Link
             href="/properties"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-teal-strong)] hover:underline"
+            className="rw-built-underline gap-1.5 text-xs font-medium text-[var(--accent-teal-strong)]"
           >
             <span>View all</span>
             <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.65} aria-hidden="true" />
           </Link>
         </div>
-        <RevealBlock className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {POPULAR_AREAS.map((area) => (
-            <Link
-              key={area}
-              href={`/properties?neighborhood=${encodeURIComponent(area)}`}
-              className="flex min-h-12 items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-sm font-medium text-[var(--text-primary)] transition-[border-color,background-color] duration-150 hover:border-[var(--brand-cerulean)] hover:bg-[var(--bg-teal-soft)]"
-            >
-              <MapPin className="h-4 w-4 shrink-0 text-[var(--accent-teal-strong)]" strokeWidth={1.65} aria-hidden="true" />
-              <span>{area}</span>
-            </Link>
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {POPULAR_AREAS.map((area, index) => (
+            <CardSlideIn key={area} index={index}>
+              <Link
+                href={`/properties?neighborhood=${encodeURIComponent(area)}`}
+                {...fillHandlers}
+                style={{ '--rw-fill-bg': 'var(--bg-teal-soft)' } as React.CSSProperties}
+                className="rw-dir-fill flex min-h-12 items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--brand-cerulean)]"
+              >
+                <MapPin className="h-4 w-4 shrink-0 text-[var(--accent-teal-strong)]" strokeWidth={1.65} aria-hidden="true" />
+                <span>{area}</span>
+              </Link>
+            </CardSlideIn>
           ))}
-        </RevealBlock>
+        </div>
+      </section>
+
+      {/* Workflow proof strip */}
+      <section aria-labelledby="workflow-heading" className="mx-auto max-w-7xl px-4 pt-14 sm:px-6">
+        <ScrollHeading
+          id="workflow-heading"
+          text="How RentWise works"
+          className="text-lg font-semibold text-[var(--text-primary)]"
+        />
+        <div className="mt-5 grid gap-4 md:grid-cols-3">
+          {WORKFLOW_STEPS.map((item, idx) => (
+            <CardSlideIn key={item.step} index={idx}>
+              <div className="flex h-full flex-col rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-card)]">
+                <span className="font-mono text-xs font-medium tabular-nums text-[var(--accent-teal-strong)]">
+                  {item.step}
+                </span>
+                <h3 className="mt-2.5 text-base font-semibold text-[var(--text-primary)]">
+                  {item.title}
+                </h3>
+                <p className="mt-1.5 flex-1 text-sm leading-relaxed text-[var(--text-secondary)]">
+                  {item.body}
+                </p>
+                <Link
+                  href={item.href}
+                  className="rw-built-underline mt-4 w-fit gap-1.5 text-xs font-medium text-[var(--accent-teal-strong)]"
+                >
+                  <span>{item.cta}</span>
+                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.65} aria-hidden="true" />
+                </Link>
+              </div>
+            </CardSlideIn>
+          ))}
+        </div>
       </section>
 
       {/* Featured listings */}
@@ -224,18 +306,31 @@ export default function HomePage() {
             ? [1, 2, 3, 4, 5, 6].map((n) => (
                 <div
                   key={n}
-                  className="h-96 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-muted)]"
-                />
+                  aria-hidden="true"
+                  className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+                >
+                  <div className="aspect-[3/2] bg-[var(--bg-muted)]" />
+                  <div className="space-y-3 p-5">
+                    <div className="h-3 w-28 rounded bg-[var(--bg-muted)]" />
+                    <div className="h-5 w-44 rounded bg-[var(--bg-muted)]" />
+                    <div className="h-16 rounded-lg bg-[var(--bg-muted)]" />
+                    <div className="h-11 rounded-lg bg-[var(--bg-muted)]" />
+                  </div>
+                </div>
               ))
-            : (data?.data ?? []).map((p) => <PropertyCard key={p.id} property={p} />)}
+            : (data?.data ?? []).map((p, index) => (
+                <CardSlideIn key={p.id} index={index}>
+                  <PropertyCard property={p} />
+                </CardSlideIn>
+              ))}
         </div>
       </section>
 
       {/* Compact CTA */}
       <section className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <RevealBlock className="flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--accent-amber-bg)] p-7 sm:p-10">
-            <div className="space-y-1.5">
+          <RevealBlock className="flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-[var(--brand-chartreuse)]/60 bg-[var(--accent-amber-bg)] p-7 sm:p-10">
+            <div className="space-y-3">
               <ScrollHeading
                 text="Shortlist your next home."
                 className="font-display text-3xl font-normal text-[var(--text-primary)] sm:text-4xl"
@@ -247,14 +342,15 @@ export default function HomePage() {
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/compare"
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-muted)]"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-muted)]"
               >
                 <Scale className="h-4 w-4 text-[var(--accent-teal-strong)]" strokeWidth={1.65} aria-hidden="true" />
                 <span>Compare</span>
               </Link>
               <Link
                 href="/chat"
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--accent-btn)] px-5 text-sm font-medium text-white transition-[background-color,transform] duration-150 hover:bg-[var(--accent-btn-hover)] active:scale-[0.985]"
+                {...fillHandlers}
+                className="rw-dir-fill inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--accent-btn)] px-5 text-sm font-medium text-white transition-transform duration-150 active:scale-[0.98]"
               >
                 <MessageSquareText className="h-4 w-4" strokeWidth={1.65} aria-hidden="true" />
                 <span>AI Advisor</span>

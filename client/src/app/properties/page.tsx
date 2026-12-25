@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useMemo, useState } from 'react';
 import { LayoutGrid, Map as MapIcon, SlidersHorizontal, X } from 'lucide-react';
-import { ARCHITECT_EASE } from '@/components/motion-primitives';
+import { ARCHITECT_EASE, CardSlideIn, SwellingRingDot } from '@/components/motion-primitives';
 import { PropertyCard } from '@/components/property-card';
 import { PropertyFilters } from '@/components/property-filters';
 import { useProperties, type PropertyQueryFilters } from '@/hooks/useProperties';
@@ -79,11 +79,11 @@ function ExploreContent() {
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-6">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
+          <h1 className="font-display text-3xl font-normal text-[var(--text-primary)] sm:text-4xl">
             Explore Dhaka Residences
           </h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            {meta ? `${meta.total} homes` : 'Loading...'}
+          <p className="mt-1 text-sm tabular-nums text-[var(--text-secondary)]">
+            {meta ? `${meta.total} homes available to inspect` : 'Loading catalog...'}
           </p>
         </div>
 
@@ -174,8 +174,11 @@ function ExploreContent() {
 
       {compareIds.length > 0 && (
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--brand-cerulean)] bg-[var(--bg-teal-soft)] px-5 py-3.5 text-sm">
-          <span className="font-medium text-[var(--text-primary)]">
-            {compareIds.length} of 4 residences selected for side-by-side comparison
+          <span className="inline-flex items-center gap-2 font-medium text-[var(--text-primary)]">
+            <SwellingRingDot burstKey={compareIds.length} className="text-[var(--accent-teal-strong)]" />
+            <span className="tabular-nums">
+              {compareIds.length} of 4 residences selected for side-by-side comparison
+            </span>
           </span>
           <div className="flex items-center gap-3">
             <button
@@ -217,8 +220,17 @@ function ExploreContent() {
               {[1, 2, 3, 4, 5, 6].map((i) => (
                 <div
                   key={i}
-                  className="h-96 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-muted)]"
-                />
+                  aria-hidden="true"
+                  className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+                >
+                  <div className="aspect-[3/2] bg-[var(--bg-muted)]" />
+                  <div className="space-y-3 p-5">
+                    <div className="h-3 w-24 rounded bg-[var(--bg-muted)]" />
+                    <div className="h-5 w-40 rounded bg-[var(--bg-muted)]" />
+                    <div className="h-16 rounded-lg bg-[var(--bg-muted)]" />
+                    <div className="h-11 rounded-lg bg-[var(--bg-muted)]" />
+                  </div>
+                </div>
               ))}
             </div>
           ) : isError ? (
@@ -247,8 +259,10 @@ function ExploreContent() {
           ) : (
             <>
               <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-                {items.map((property) => (
-                  <PropertyCard key={property.id} property={property} />
+                {items.map((property, index) => (
+                  <CardSlideIn key={property.id} index={index}>
+                    <PropertyCard property={property} />
+                  </CardSlideIn>
                 ))}
               </div>
 

@@ -17,7 +17,12 @@ import { useAuth } from '@/hooks/useAuth';
 import { useChat, type RecommendedChatCard } from '@/hooks/useChat';
 import { formatBdtFromMinor } from '@/lib/formatting';
 import { ChatMarkdown } from './chat-markdown';
-import { ARCHITECT_EASE } from './motion-primitives';
+import {
+  ARCHITECT_EASE,
+  attachDirectionFillHandlers,
+  CardSlideIn,
+  SwellingRingDot,
+} from './motion-primitives';
 import { SourceCard } from './source-card';
 
 const SAMPLE_PROMPTS = [
@@ -30,12 +35,12 @@ function RecommendedCardsGrid({ cards }: { cards: RecommendedChatCard[] }) {
   if (cards.length === 0) return null;
   return (
     <div className="grid w-full min-w-0 max-w-3xl gap-3 sm:grid-cols-2">
-      {cards.map((card) => (
-        <Link
-          key={card.propertyId}
-          href={`/properties/${card.propertyId}`}
-          className="group flex min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 transition-colors duration-150 hover:border-[var(--brand-cerulean)]"
-        >
+      {cards.map((card, idx) => (
+        <CardSlideIn key={card.propertyId} index={idx}>
+          <Link
+            href={`/properties/${card.propertyId}`}
+            className="group flex min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 transition-colors duration-150 hover:border-[var(--brand-cerulean)]"
+          >
           <img
             src={card.imageUrl}
             alt={card.title}
@@ -65,6 +70,7 @@ function RecommendedCardsGrid({ cards }: { cards: RecommendedChatCard[] }) {
             </div>
           </div>
         </Link>
+        </CardSlideIn>
       ))}
     </div>
   );
@@ -72,6 +78,7 @@ function RecommendedCardsGrid({ cards }: { cards: RecommendedChatCard[] }) {
 
 export function ChatAssistant({ initialPropertyId }: { initialPropertyId?: string }) {
   const { user, loading } = useAuth();
+  const fillHandlers = attachDirectionFillHandlers();
   const {
     sessions,
     activeSessionId,
@@ -140,8 +147,9 @@ export function ChatAssistant({ initialPropertyId }: { initialPropertyId?: strin
       >
         <button
           type="button"
+          {...fillHandlers}
           onClick={() => void createNewSession('New rental search')}
-          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent-btn)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-btn-hover)] cursor-pointer"
+          className="rw-dir-fill inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent-btn)] px-4 text-sm font-medium text-white transition-transform duration-150 active:scale-[0.98] cursor-pointer"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           <span>New conversation</span>
@@ -187,9 +195,12 @@ export function ChatAssistant({ initialPropertyId }: { initialPropertyId?: strin
         aria-label="Conversation panel"
         className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-sm"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-muted)] px-5 py-3.5 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-muted)] px-5 py-3 text-xs">
           <div className="flex items-center gap-2 font-medium text-[var(--text-primary)]">
-            <Compass className="h-4 w-4 text-[var(--accent-teal-strong)]" strokeWidth={1.65} aria-hidden="true" />
+            <SwellingRingDot
+              live={isStreaming}
+              className={isStreaming ? 'text-[var(--brand-cerulean)]' : 'text-[var(--positive)]'}
+            />
             <span>RentWise Advisory Engine · Verified Catalog & Canonical Pricing</span>
           </div>
           {statusMessage && (
@@ -334,27 +345,29 @@ export function ChatAssistant({ initialPropertyId }: { initialPropertyId?: strin
           <label htmlFor="chat-composer" className="sr-only">
             Ask RentWise AI about properties or lease decisions
           </label>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <textarea
-              id="chat-composer"
-              rows={2}
-              maxLength={2000}
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault();
-                  void sendMessage(draft);
-                }
-              }}
-              placeholder="Ask about neighborhood options, total BDT monthly costs, amenities, or tenant reviews..."
-              className="flex-1 resize-none rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm"
-            />
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+            <div className="rw-focus-line flex-1">
+              <textarea
+                id="chat-composer"
+                rows={2}
+                maxLength={2000}
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    void sendMessage(draft);
+                  }
+                }}
+                placeholder="Ask about neighborhood options, total BDT monthly costs, amenities, or tenant reviews..."
+                className="rw-resizing-field w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm"
+              />
+            </div>
             {isStreaming ? (
               <button
                 type="button"
                 onClick={cancelStream}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-muted)] px-5 text-sm font-semibold text-[var(--text-primary)] cursor-pointer"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-muted)] px-5 text-sm font-medium text-[var(--text-primary)] cursor-pointer"
               >
                 <Square className="h-4 w-4" aria-hidden="true" />
                 <span>Stop</span>
@@ -362,8 +375,9 @@ export function ChatAssistant({ initialPropertyId }: { initialPropertyId?: strin
             ) : (
               <button
                 type="submit"
+                {...fillHandlers}
                 disabled={!draft.trim()}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[var(--accent-btn)] px-5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-btn-hover)] disabled:opacity-50 cursor-pointer"
+                className="rw-dir-fill inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[var(--accent-btn)] px-5 text-sm font-medium text-white transition-transform duration-150 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
               >
                 <Send className="h-4 w-4" aria-hidden="true" />
                 <span>Send</span>

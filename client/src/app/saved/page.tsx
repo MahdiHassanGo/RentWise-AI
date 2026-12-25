@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { Heart, MessageSquareText } from 'lucide-react';
+import { CardSlideIn } from '@/components/motion-primitives';
 import { PropertyCard } from '@/components/property-card';
 import { useAuth } from '@/hooks/useAuth';
 import { useFavorites } from '@/hooks/useFavorites';
@@ -21,7 +22,7 @@ export default function SavedPage() {
           <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--bg-teal-soft)] text-[var(--accent-teal-strong)]">
             <Heart className="h-6 w-6" aria-hidden="true" />
           </div>
-          <h1 className="mt-4 text-2xl font-bold text-[var(--text-primary)]">Saved Residences</h1>
+          <h1 className="mt-4 font-display text-3xl font-normal text-[var(--text-primary)]">Saved Residences</h1>
           <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
             Sign in to synchronize your saved listings and persistent AI advisory sessions across visits.
           </p>
@@ -40,7 +41,7 @@ export default function SavedPage() {
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">Saved Residences</h1>
+          <h1 className="font-display text-3xl font-normal text-[var(--text-primary)] sm:text-4xl">Saved Residences</h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
             Your bookmarked Dhaka apartments ready for comparison and review.
           </p>
@@ -68,8 +69,10 @@ export default function SavedPage() {
         </div>
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {favorites.map((p) => (
-            <PropertyCard key={p.id} property={p} />
+          {favorites.map((p, index) => (
+            <CardSlideIn key={p.id} index={index}>
+              <PropertyCard property={p} />
+            </CardSlideIn>
           ))}
         </div>
       )}

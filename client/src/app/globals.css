@@ -14,6 +14,7 @@
   --text-secondary: #47526A;
   --text-muted: #5C677E;
   --border-subtle: #DCE2EC;
+  --border-strong: #BFC9DA;
 
   /* User palette anchors: rgb(251,253,216), rgb(207,214,97), rgb(83,162,199), rgb(50,78,144) */
   --brand-cream: rgb(251, 253, 216);
@@ -25,14 +26,18 @@
   --accent-teal: rgb(83, 162, 199);
   --accent-teal-strong: #324E90;
   --accent-btn: #324E90;
-  --accent-btn-hover: #263C70;
+  --accent-btn-hover: #243A6B;
   --accent-amber: #CFD661;
   --accent-amber-ink: #27300D;
   --accent-amber-bg: #FBFDD8;
   --danger: #B42318;
   --danger-solid: #B42318;
   --danger-solid-hover: #911B13;
+  --positive: #16794C;
+  --positive-bg: rgba(22, 121, 76, 0.1);
 
+  --shadow-card: 0 1px 2px rgba(19, 27, 46, 0.04);
+  --shadow-float: 0 10px 28px rgba(19, 27, 46, 0.08);
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -47,17 +52,23 @@ html.dark {
   --text-secondary: #C5CDDE;
   --text-muted: #93A0BA;
   --border-subtle: #273352;
+  --border-strong: #384970;
 
   --accent-teal: rgb(83, 162, 199);
   --accent-teal-strong: #A3C6F7;
   --accent-btn: #3B5CAD;
-  --accent-btn-hover: #496BC4;
+  --accent-btn-hover: #4C6EC5;
   --accent-amber: #CFD661;
   --accent-amber-ink: #FBFDD8;
   --accent-amber-bg: rgba(207, 214, 97, 0.16);
   --danger: #F87171;
   --danger-solid: #B42318;
   --danger-solid-hover: #911B13;
+  --positive: #5BD196;
+  --positive-bg: rgba(91, 209, 150, 0.14);
+
+  --shadow-card: none;
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.38);
 }
 
 html {
@@ -84,7 +95,7 @@ body {
 h1 {
   font-family: var(--font-display), Georgia, serif;
   font-weight: 400;
-  letter-spacing: -0.005em;
+  letter-spacing: -0.01em;
 }
 
 h2, h3, h4 {
@@ -102,11 +113,284 @@ h2, h3, h4 {
   outline-offset: 2px;
 }
 
+/* Shared drafting surface utilities */
+.rw-surface-card {
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.rw-draft-grid {
+  background-image:
+    linear-gradient(to right, rgba(50, 78, 144, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(50, 78, 144, 0.05) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+html.dark .rw-draft-grid {
+  background-image:
+    linear-gradient(to right, rgba(83, 162, 199, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(83, 162, 199, 0.08) 1px, transparent 1px);
+}
+
+/* 1. Direction fill (edge-aware wipe driven by transform/clip-path) */
+.rw-dir-fill {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.rw-dir-fill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--rw-fill-bg, var(--accent-btn-hover));
+  transform: scaleX(0);
+  transform-origin: var(--rw-fill-origin, left center);
+  transition: transform 220ms var(--ease-out-expo);
+  pointer-events: none;
+}
+
+.rw-dir-fill[data-dir="right"]::before {
+  transform-origin: right center;
+}
+
+.rw-dir-fill[data-dir="top"]::before {
+  transform: scaleY(0);
+  transform-origin: center top;
+}
+
+.rw-dir-fill[data-dir="bottom"]::before {
+  transform: scaleY(0);
+  transform-origin: center bottom;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rw-dir-fill:hover::before,
+  .rw-dir-fill:focus-visible::before {
+    transform: scaleX(1);
+  }
+
+  .rw-dir-fill[data-dir="top"]:hover::before,
+  .rw-dir-fill[data-dir="bottom"]:hover::before,
+  .rw-dir-fill[data-dir="top"]:focus-visible::before,
+  .rw-dir-fill[data-dir="bottom"]:focus-visible::before {
+    transform: scaleY(1);
+  }
+}
+
+/* 5. Resizing field (progressive enhancement with field-sizing: content) */
+.rw-resizing-field {
+  field-sizing: content;
+  min-height: 2.75rem;
+  max-height: 11rem;
+  resize: none;
+}
+
+/* 6. Focus line (hairline rule drawing across bottom edge of input wrapper) */
+.rw-focus-line {
+  position: relative;
+}
+
+.rw-focus-line::after {
+  content: "";
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 0;
+  height: 2px;
+  border-radius: 9999px;
+  background-color: var(--accent-teal-strong);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 200ms var(--ease-out-expo), opacity 180ms ease;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rw-focus-line:focus-within::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+/* 8. Viewfinder corner brackets */
+.rw-viewfinder {
+  position: relative;
+}
+
+.rw-vf-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--rw-vf-color, var(--brand-cream));
+  opacity: 0;
+  transition: transform 200ms var(--ease-out-expo), opacity 180ms ease;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.rw-vf-tl {
+  top: 8px;
+  left: 8px;
+  border-top-width: 2px;
+  border-left-width: 2px;
+  transform: translate(-5px, -5px);
+}
+
+.rw-vf-tr {
+  top: 8px;
+  right: 8px;
+  border-top-width: 2px;
+  border-right-width: 2px;
+  transform: translate(5px, -5px);
+}
+
+.rw-vf-bl {
+  bottom: 8px;
+  left: 8px;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+  transform: translate(-5px, 5px);
+}
+
+.rw-vf-br {
+  bottom: 8px;
+  right: 8px;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+  transform: translate(5px, 5px);
+}
+
+.rw-viewfinder[data-always="true"] .rw-vf-corner {
+  opacity: 0.72;
+  transform: translate(0, 0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rw-viewfinder:hover .rw-vf-corner,
+  .rw-viewfinder:focus-within .rw-vf-corner,
+  .group:hover .rw-vf-corner,
+  .group:focus-within .rw-vf-corner {
+    opacity: 0.92;
+    transform: translate(0, 0);
+  }
+}
+
+.rw-viewfinder:focus-within .rw-vf-corner {
+  opacity: 0.92;
+  transform: translate(0, 0);
+}
+
+/* 9. Built underline */
+.rw-built-underline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.rw-built-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1.5px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 220ms var(--ease-out-expo);
+  pointer-events: none;
+}
+
+.rw-built-underline[data-active="true"]::after {
+  transform: scaleX(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rw-built-underline:hover::after,
+  .rw-built-underline:focus-visible::after {
+    transform: scaleX(1);
+  }
+}
+
+.rw-built-underline:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* 10. Swelling ring (live status / confirmation burst) */
+@keyframes rw-swell-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(2.35);
+    opacity: 0;
+  }
+}
+
+.rw-swell-live::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1.5px solid currentColor;
+  animation: rw-swell-ring 2.2s var(--ease-out-expo) infinite;
+  pointer-events: none;
+}
+
+.rw-swell-once::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1.5px solid currentColor;
+  animation: rw-swell-ring 420ms var(--ease-out-expo) forwards;
+  pointer-events: none;
+}
+
+/* 11. Row to ticket divider & grid collapse */
+.rw-ticket-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 280ms var(--ease-out-expo),
+    opacity 220ms var(--ease-out-expo);
+}
+
+.rw-ticket-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.rw-ticket-inner {
+  overflow: hidden;
+}
+
+.rw-ticket-perforation {
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--border-strong) 0,
+    var(--border-strong) 5px,
+    transparent 5px,
+    transparent 10px
+  );
+  height: 1px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .rw-swell-live::after,
+  .rw-swell-once::after {
+    animation: none !important;
+    opacity: 0 !important;
   }
 }

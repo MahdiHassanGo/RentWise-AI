@@ -4,12 +4,14 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { BrandLogo } from '@/components/brand-logo';
+import { attachDirectionFillHandlers } from '@/components/motion-primitives';
 import { useAuth } from '@/hooks/useAuth';
 import { ApiError } from '@/lib/api';
 
 export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuth();
+  const fillHandlers = attachDirectionFillHandlers();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [totpCode, setTotpCode] = useState('');
@@ -46,33 +48,37 @@ export default function LoginPage() {
 
         <form onSubmit={onSubmit} className="mt-6 space-y-4">
           <div>
-            <label htmlFor="login-email" className="block text-xs font-semibold">
+            <label htmlFor="login-email" className="block text-xs font-medium text-[var(--text-secondary)]">
               Email address
             </label>
-            <input
-              id="login-email"
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="mt-1.5 w-full min-h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 text-sm"
-            />
+            <div className="rw-focus-line mt-1.5">
+              <input
+                id="login-email"
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full min-h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 text-sm"
+              />
+            </div>
           </div>
 
           <div>
-            <label htmlFor="login-password" className="block text-xs font-semibold">
+            <label htmlFor="login-password" className="block text-xs font-medium text-[var(--text-secondary)]">
               Password
             </label>
-            <input
-              id="login-password"
-              type="password"
-              required
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="mt-1.5 w-full min-h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 text-sm"
-            />
+            <div className="rw-focus-line mt-1.5">
+              <input
+                id="login-password"
+                type="password"
+                required
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full min-h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 text-sm"
+              />
+            </div>
           </div>
 
           <div>
@@ -111,8 +117,9 @@ export default function LoginPage() {
 
           <button
             type="submit"
+            {...fillHandlers}
             disabled={submitting}
-            className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[var(--accent-btn)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-btn-hover)] disabled:opacity-60 cursor-pointer"
+            className="rw-dir-fill inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[var(--accent-btn)] px-4 text-sm font-medium text-white transition-transform duration-150 active:scale-[0.98] disabled:opacity-60 cursor-pointer"
           >
             {submitting ? 'Signing in...' : 'Sign in'}
           </button>

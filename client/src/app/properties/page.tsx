@@ -83,9 +83,7 @@ function ExploreContent() {
             Explore Dhaka Residences
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            {meta
-              ? `${meta.total} matching properties · Ranked with full monthly cost calculation`
-              : 'Loading residential catalog...'}
+            {meta ? `${meta.total} homes` : 'Loading...'}
           </p>
         </div>
 

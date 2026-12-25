@@ -17,7 +17,7 @@ import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useCompareIds } from '@/lib/compare-store';
 import { BrandLogo } from './brand-logo';
-import { ARCHITECT_EASE } from './motion-primitives';
+import { ARCHITECT_EASE, ScrollProgressRule } from './motion-primitives';
 import { ThemeToggle } from './theme-toggle';
 
 export function SiteHeader() {
@@ -35,9 +35,6 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur supports-[backdrop-filter]:bg-[var(--bg-surface)]/90">
-      <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-muted)] px-4 py-1 text-center text-[11px] text-[var(--text-secondary)]">
-        Property information is provided for illustrative purposes. Confirm pricing, availability and rental conditions directly with the property provider.
-      </div>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link href="/" className="inline-flex min-h-11 items-center">
           <BrandLogo />
@@ -100,7 +97,7 @@ export function SiteHeader() {
             <div className="hidden items-center gap-2 md:flex">
               <Link
                 href="/account"
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-muted)]"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 text-sm font-medium text-[var(--text-primary)] transition-[background-color] duration-150 hover:bg-[var(--bg-muted)]"
               >
                 <User className="h-4 w-4 text-[var(--accent-teal-strong)]" strokeWidth={1.65} aria-hidden="true" />
                 <span>{user.displayName}</span>
@@ -108,7 +105,7 @@ export function SiteHeader() {
               <button
                 type="button"
                 onClick={() => void logout()}
-                className="inline-flex min-h-11 items-center rounded-lg border border-[var(--border-subtle)] px-3.5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                className="inline-flex min-h-11 items-center rounded-lg border border-[var(--border-subtle)] px-3.5 text-sm font-medium text-[var(--text-secondary)] transition-[background-color] duration-150 hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)] cursor-pointer"
               >
                 Sign out
               </button>
@@ -117,7 +114,7 @@ export function SiteHeader() {
             <div className="hidden items-center gap-2 md:flex">
               <Link
                 href="/login"
-                className="inline-flex min-h-11 items-center rounded-lg px-3.5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]"
+                className="inline-flex min-h-11 items-center rounded-lg px-3.5 text-sm font-medium text-[var(--text-secondary)] transition-[background-color] duration-150 hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]"
               >
                 Sign in
               </Link>
@@ -224,6 +221,7 @@ export function SiteHeader() {
           </motion.div>
         )}
       </AnimatePresence>
+      <ScrollProgressRule />
     </header>
   );
 }

@@ -63,6 +63,7 @@ html.dark {
 html {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
+  scroll-behavior: smooth;
 }
 
 body {

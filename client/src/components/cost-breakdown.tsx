@@ -14,7 +14,7 @@ export function CostBreakdown({ costs }: { costs: CostBreakdownDTO }) {
             Canonical Financial Breakdown
           </h2>
           <p className="mt-1 text-xs text-[var(--text-secondary)]">
-            Calculated deterministically in integer minor units. Unprovided charges remain flagged rather than assumed zero.
+            Monthly and upfront charges calculated together.
           </p>
         </div>
         {!costs.isIncompleteMonthlyEstimate && (

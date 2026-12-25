@@ -56,9 +56,6 @@ test.describe('RentWise AI Commercial E2E, Security CSP & Accessibility Journeys
       page.getByRole('heading', { name: 'Rent with total cost clarity across Dhaka.' }),
     ).toBeVisible();
     await expect(page.getByRole('link', { name: /View Details/i }).first()).toBeVisible();
-    await expect(
-      page.getByText(/Property information is provided for illustrative purposes/i).first(),
-    ).toBeVisible();
     await maybeCapture(page, 'desktop-home', true);
 
     const homeText = await page.evaluate(() => document.body.innerText);

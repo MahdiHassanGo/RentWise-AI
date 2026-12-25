@@ -14,7 +14,7 @@ function ChatPageContent() {
           RentWise AI Advisor
         </h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          Verified property guidance combining hard-constraint filtering, canonical monthly billing totals, and source citations.
+          Ask about neighborhoods, monthly costs, or resident reviews.
         </p>
       </div>
       <ChatAssistant initialPropertyId={propertyId} />

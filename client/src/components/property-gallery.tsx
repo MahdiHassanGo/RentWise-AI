@@ -21,7 +21,7 @@ export function PropertyGallery({
           alt={`${title} residence photo ${selected + 1}`}
           className="h-full w-full object-cover"
         />
-        <span className="absolute bottom-3 left-3 rounded-lg bg-[#1B1915]/85 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
+        <span className="absolute bottom-3 left-3 rounded-lg bg-[#131B2E]/85 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
           Illustrative Residence Photo · Confirm finishes with provider
         </span>
       </div>

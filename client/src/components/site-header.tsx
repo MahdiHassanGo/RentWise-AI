@@ -1,5 +1,6 @@
 'use client';
 
+import { AnimatePresence, motion } from 'framer-motion';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -16,6 +17,7 @@ import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useCompareIds } from '@/lib/compare-store';
 import { BrandLogo } from './brand-logo';
+import { ARCHITECT_EASE } from './motion-primitives';
 import { ThemeToggle } from './theme-toggle';
 
 export function SiteHeader() {
@@ -50,12 +52,20 @@ export function SiteHeader() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-3.5 py-2 text-sm transition-[background-color] duration-150 ${
+                className={`relative inline-flex min-h-11 items-center gap-2 rounded-lg px-3.5 py-2 text-sm transition-[background-color] duration-150 ${
                   active
-                    ? 'bg-[var(--bg-teal-soft)] font-medium text-[var(--accent-teal-strong)]'
+                    ? 'font-medium text-[var(--accent-teal-strong)]'
                     : 'font-normal text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
+                {active && (
+                  <motion.span
+                    layoutId="nav-active-pill"
+                    transition={{ duration: 0.24, ease: ARCHITECT_EASE }}
+                    aria-hidden="true"
+                    className="absolute inset-0 -z-10 rounded-lg bg-[var(--bg-teal-soft)]"
+                  />
+                )}
                 <Icon className="h-4 w-4 shrink-0" strokeWidth={1.65} aria-hidden="true" />
                 <span>{item.label}</span>
               </Link>
@@ -64,12 +74,20 @@ export function SiteHeader() {
           {user?.role === 'ADMIN' && (
             <Link
               href="/admin"
-              className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-3.5 py-2 text-sm transition-[background-color] duration-150 ${
+              className={`relative inline-flex min-h-11 items-center gap-2 rounded-lg px-3.5 py-2 text-sm transition-[background-color] duration-150 ${
                 pathname.startsWith('/admin')
-                  ? 'bg-[var(--bg-teal-soft)] font-medium text-[var(--accent-teal-strong)]'
+                  ? 'font-medium text-[var(--accent-teal-strong)]'
                   : 'font-normal text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
+              {pathname.startsWith('/admin') && (
+                <motion.span
+                  layoutId="nav-active-pill"
+                  transition={{ duration: 0.24, ease: ARCHITECT_EASE }}
+                  aria-hidden="true"
+                  className="absolute inset-0 -z-10 rounded-lg bg-[var(--bg-teal-soft)]"
+                />
+              )}
               <ShieldCheck className="h-4 w-4 shrink-0" strokeWidth={1.65} aria-hidden="true" />
               <span>Admin</span>
             </Link>
@@ -128,76 +146,84 @@ export function SiteHeader() {
         </div>
       </div>
 
-      {mobileOpen && (
-        <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-4 md:hidden">
-          <nav aria-label="Mobile navigation" className="flex flex-col gap-1.5">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              return (
+      <AnimatePresence initial={false}>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.18, ease: ARCHITECT_EASE }}
+            className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-4 md:hidden"
+          >
+            <nav aria-label="Mobile navigation" className="flex flex-col gap-1.5">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className="inline-flex min-h-11 items-center gap-3 rounded-lg px-3.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
+                  >
+                    <Icon className="h-4 w-4 text-[var(--accent-teal-strong)]" strokeWidth={1.65} aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+              {user?.role === 'ADMIN' && (
                 <Link
-                  key={item.href}
-                  href={item.href}
+                  href="/admin"
                   onClick={() => setMobileOpen(false)}
                   className="inline-flex min-h-11 items-center gap-3 rounded-lg px-3.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
                 >
-                  <Icon className="h-4 w-4 text-[var(--accent-teal-strong)]" strokeWidth={1.65} aria-hidden="true" />
-                  <span>{item.label}</span>
+                  <ShieldCheck className="h-4 w-4 text-[var(--accent-teal-strong)]" strokeWidth={1.65} aria-hidden="true" />
+                  <span>Admin Console</span>
                 </Link>
-              );
-            })}
-            {user?.role === 'ADMIN' && (
-              <Link
-                href="/admin"
-                onClick={() => setMobileOpen(false)}
-                className="inline-flex min-h-11 items-center gap-3 rounded-lg px-3.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
-              >
-                <ShieldCheck className="h-4 w-4 text-[var(--accent-teal-strong)]" strokeWidth={1.65} aria-hidden="true" />
-                <span>Admin Console</span>
-              </Link>
-            )}
-            <div className="mt-3 flex flex-col gap-2 border-t border-[var(--border-subtle)] pt-3">
-              {user ? (
-                <>
-                  <Link
-                    href="/account"
-                    onClick={() => setMobileOpen(false)}
-                    className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--border-subtle)] px-4 text-sm font-medium"
-                  >
-                    Account ({user.displayName})
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileOpen(false);
-                      void logout();
-                    }}
-                    className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--border-subtle)] px-4 text-sm font-medium text-[var(--text-secondary)] cursor-pointer"
-                  >
-                    Sign out
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Link
-                    href="/login"
-                    onClick={() => setMobileOpen(false)}
-                    className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--border-subtle)] px-4 text-sm font-medium"
-                  >
-                    Sign in
-                  </Link>
-                  <Link
-                    href="/register"
-                    onClick={() => setMobileOpen(false)}
-                    className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--accent-btn)] px-4 text-sm font-medium text-white"
-                  >
-                    Get started
-                  </Link>
-                </>
               )}
-            </div>
-          </nav>
-        </div>
-      )}
+              <div className="mt-3 flex flex-col gap-2 border-t border-[var(--border-subtle)] pt-3">
+                {user ? (
+                  <>
+                    <Link
+                      href="/account"
+                      onClick={() => setMobileOpen(false)}
+                      className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--border-subtle)] px-4 text-sm font-medium"
+                    >
+                      Account ({user.displayName})
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileOpen(false);
+                        void logout();
+                      }}
+                      className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--border-subtle)] px-4 text-sm font-medium text-[var(--text-secondary)] cursor-pointer"
+                    >
+                      Sign out
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      href="/login"
+                      onClick={() => setMobileOpen(false)}
+                      className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--border-subtle)] px-4 text-sm font-medium"
+                    >
+                      Sign in
+                    </Link>
+                    <Link
+                      href="/register"
+                      onClick={() => setMobileOpen(false)}
+                      className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--accent-btn)] px-4 text-sm font-medium text-white"
+                    >
+                      Get started
+                    </Link>
+                  </>
+                )}
+              </div>
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

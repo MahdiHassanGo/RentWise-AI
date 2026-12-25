@@ -1,9 +1,11 @@
 'use client';
 
+import { AnimatePresence, motion } from 'framer-motion';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useMemo, useState } from 'react';
 import { LayoutGrid, Map as MapIcon, SlidersHorizontal, X } from 'lucide-react';
+import { ARCHITECT_EASE } from '@/components/motion-primitives';
 import { PropertyCard } from '@/components/property-card';
 import { PropertyFilters } from '@/components/property-filters';
 import { useProperties, type PropertyQueryFilters } from '@/hooks/useProperties';
@@ -131,41 +133,49 @@ function ExploreContent() {
         </div>
       </div>
 
-      {showSchematic && (
-        <div className="mt-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-sm">
-          <p className="text-xs font-semibold text-[var(--text-secondary)]">
-            Illustrative Area Directory — Select a Dhaka zone to scope search results
-          </p>
-          <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4 md:grid-cols-6">
-            {DHAKA_NEIGHBORHOODS.map((area) => {
-              const selected = filters.neighborhood === area;
-              return (
-                <button
-                  key={area}
-                  type="button"
-                  onClick={() =>
-                    updateUrlFilters({
-                      ...filters,
-                      neighborhood: selected ? undefined : area,
-                      page: 1,
-                    })
-                  }
-                  className={`min-h-11 rounded-lg border px-3 text-xs font-medium transition-colors duration-150 cursor-pointer ${
-                    selected
-                      ? 'border-[var(--accent-teal-strong)] bg-[var(--bg-teal-soft)] text-[var(--accent-teal-strong)]'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:bg-[var(--bg-muted)]'
-                  }`}
-                >
-                  {area}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
+      <AnimatePresence initial={false}>
+        {showSchematic && (
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: ARCHITECT_EASE }}
+            className="mt-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-sm"
+          >
+            <p className="text-xs font-semibold text-[var(--text-secondary)]">
+              Illustrative Area Directory — Select a Dhaka zone to scope search results
+            </p>
+            <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4 md:grid-cols-6">
+              {DHAKA_NEIGHBORHOODS.map((area) => {
+                const selected = filters.neighborhood === area;
+                return (
+                  <button
+                    key={area}
+                    type="button"
+                    onClick={() =>
+                      updateUrlFilters({
+                        ...filters,
+                        neighborhood: selected ? undefined : area,
+                        page: 1,
+                      })
+                    }
+                    className={`min-h-11 rounded-lg border px-3 text-xs font-medium transition-colors duration-150 cursor-pointer ${
+                      selected
+                        ? 'border-[var(--accent-teal-strong)] bg-[var(--bg-teal-soft)] text-[var(--accent-teal-strong)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:bg-[var(--bg-muted)]'
+                    }`}
+                  >
+                    {area}
+                  </button>
+                );
+              })}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {compareIds.length > 0 && (
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--brand-sage)] bg-[var(--bg-teal-soft)] px-5 py-3.5 text-sm">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--brand-cerulean)] bg-[var(--bg-teal-soft)] px-5 py-3.5 text-sm">
           <span className="font-medium text-[var(--text-primary)]">
             {compareIds.length} of 4 residences selected for side-by-side comparison
           </span>
@@ -275,36 +285,48 @@ function ExploreContent() {
         </div>
       </div>
 
-      {drawerOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Filter properties"
-          className="fixed inset-0 z-50 flex bg-black/55 lg:hidden"
-        >
-          <div className="ml-auto h-full w-full max-w-sm overflow-y-auto bg-[var(--bg-surface)] p-5 shadow-2xl">
-            <div className="mb-4 flex items-center justify-between">
-              <span className="text-base font-bold">Refine Search</span>
-              <button
-                type="button"
-                aria-label="Close filters"
-                onClick={() => setDrawerOpen(false)}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] cursor-pointer"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <PropertyFilters
-              filters={filters}
-              onChange={updateUrlFilters}
-              onReset={() => {
-                router.replace('/properties');
-                setDrawerOpen(false);
-              }}
-            />
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {drawerOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Filter properties"
+            className="fixed inset-0 z-50 flex bg-black/55 lg:hidden"
+          >
+            <motion.div
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ duration: 0.24, ease: ARCHITECT_EASE }}
+              className="ml-auto h-full w-full max-w-sm overflow-y-auto bg-[var(--bg-surface)] p-5 shadow-2xl"
+            >
+              <div className="mb-4 flex items-center justify-between">
+                <span className="text-base font-bold">Refine Search</span>
+                <button
+                  type="button"
+                  aria-label="Close filters"
+                  onClick={() => setDrawerOpen(false)}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] cursor-pointer"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <PropertyFilters
+                filters={filters}
+                onChange={updateUrlFilters}
+                onReset={() => {
+                  router.replace('/properties');
+                  setDrawerOpen(false);
+                }}
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -3,57 +3,61 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* Warm limestone & brick-sage architectural palette */
-  --bg-canvas: #F8F6F0;
+  /* Sunlit drafting paper, cerulean canal, chartreuse terrace, cobalt structure */
+  --bg-canvas: #F8F9F4;
   --bg-surface: #FFFFFF;
-  --bg-elevated: #FCFBF8;
-  --bg-muted: #EFECE3;
-  --bg-teal-soft: rgba(125, 156, 101, 0.14);
+  --bg-elevated: #FBFDF8;
+  --bg-muted: #EEF1F6;
+  --bg-teal-soft: rgba(83, 162, 199, 0.14);
 
-  --text-primary: #1B1915;
-  --text-secondary: #544F45;
-  --text-muted: #6E675C;
-  --border-subtle: #DFDAD0;
+  --text-primary: #131B2E;
+  --text-secondary: #47526A;
+  --text-muted: #5C677E;
+  --border-subtle: #DCE2EC;
 
-  /* User palette anchors: rgb(125,156,101), rgb(185,54,54), rgb(255,156,76), rgb(255,242,160) */
-  --brand-sage: rgb(125, 156, 101);
-  --brand-brick: rgb(185, 54, 54);
-  --brand-apricot: rgb(255, 156, 76);
-  --brand-cream: rgb(255, 242, 160);
+  /* User palette anchors: rgb(251,253,216), rgb(207,214,97), rgb(83,162,199), rgb(50,78,144) */
+  --brand-cream: rgb(251, 253, 216);
+  --brand-chartreuse: rgb(207, 214, 97);
+  --brand-cerulean: rgb(83, 162, 199);
+  --brand-cobalt: rgb(50, 78, 144);
 
-  /* Accessible ink & action shades derived from exact hues */
-  --accent-teal: rgb(125, 156, 101);
-  --accent-teal-strong: #465B35;
-  --accent-btn: #465B35;
-  --accent-btn-hover: #38492A;
-  --accent-amber: rgb(255, 156, 76);
-  --accent-amber-ink: #3B280B;
-  --accent-amber-bg: rgba(255, 242, 160, 0.65);
-  --danger: #B93636;
+  /* Accessible semantic roles derived from exact hues */
+  --accent-teal: rgb(83, 162, 199);
+  --accent-teal-strong: #324E90;
+  --accent-btn: #324E90;
+  --accent-btn-hover: #263C70;
+  --accent-amber: #CFD661;
+  --accent-amber-ink: #27300D;
+  --accent-amber-bg: #FBFDD8;
+  --danger: #B42318;
+  --danger-solid: #B42318;
+  --danger-solid-hover: #911B13;
 
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html.dark {
-  --bg-canvas: #141310;
-  --bg-surface: #1C1A16;
-  --bg-elevated: #25221D;
-  --bg-muted: #26231E;
-  --bg-teal-soft: rgba(125, 156, 101, 0.18);
+  --bg-canvas: #0D1220;
+  --bg-surface: #141B2D;
+  --bg-elevated: #1B243B;
+  --bg-muted: #1B243B;
+  --bg-teal-soft: rgba(83, 162, 199, 0.18);
 
-  --text-primary: #F2EEE6;
-  --text-secondary: #C4BDB0;
-  --text-muted: #9D9587;
-  --border-subtle: #35312A;
+  --text-primary: #F5F6EB;
+  --text-secondary: #C5CDDE;
+  --text-muted: #93A0BA;
+  --border-subtle: #273352;
 
-  --accent-teal: rgb(125, 156, 101);
-  --accent-teal-strong: #B8D2A4;
-  --accent-btn: #556D41;
-  --accent-btn-hover: #64804D;
-  --accent-amber: rgb(255, 156, 76);
-  --accent-amber-ink: #FFF2A0;
-  --accent-amber-bg: rgba(255, 242, 160, 0.14);
-  --danger: #EE7A7A;
+  --accent-teal: rgb(83, 162, 199);
+  --accent-teal-strong: #A3C6F7;
+  --accent-btn: #3B5CAD;
+  --accent-btn-hover: #496BC4;
+  --accent-amber: #CFD661;
+  --accent-amber-ink: #FBFDD8;
+  --accent-amber-bg: rgba(207, 214, 97, 0.16);
+  --danger: #F87171;
+  --danger-solid: #B42318;
+  --danger-solid-hover: #911B13;
 }
 
 html {
@@ -96,26 +100,6 @@ h2, h3, h4 {
   outline: 2px solid var(--accent-teal-strong);
   outline-offset: 2px;
 }
-
-@keyframes rw-enter {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.rw-enter {
-  animation: rw-enter 220ms var(--ease-out-expo) both;
-}
-
-.rw-stagger-1 { animation-delay: 25ms; }
-.rw-stagger-2 { animation-delay: 50ms; }
-.rw-stagger-3 { animation-delay: 75ms; }
-.rw-stagger-4 { animation-delay: 100ms; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

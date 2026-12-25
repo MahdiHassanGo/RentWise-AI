@@ -1,5 +1,6 @@
 'use client';
 
+import { motion } from 'framer-motion';
 import Link from 'next/link';
 import {
   AlertCircle,
@@ -16,6 +17,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useChat, type RecommendedChatCard } from '@/hooks/useChat';
 import { formatBdtFromMinor } from '@/lib/formatting';
 import { ChatMarkdown } from './chat-markdown';
+import { ARCHITECT_EASE } from './motion-primitives';
 import { SourceCard } from './source-card';
 
 const SAMPLE_PROMPTS = [
@@ -32,7 +34,7 @@ function RecommendedCardsGrid({ cards }: { cards: RecommendedChatCard[] }) {
         <Link
           key={card.propertyId}
           href={`/properties/${card.propertyId}`}
-          className="group flex min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 transition-colors duration-150 hover:border-[var(--brand-sage)]"
+          className="group flex min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 transition-colors duration-150 hover:border-[var(--brand-cerulean)]"
         >
           <img
             src={card.imageUrl}
@@ -209,7 +211,7 @@ export function ChatAssistant({ initialPropertyId }: { initialPropertyId?: strin
                     key={prompt}
                     type="button"
                     onClick={() => void sendMessage(prompt)}
-                    className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-3 text-left text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--brand-sage)] hover:bg-[var(--bg-teal-soft)] cursor-pointer"
+                    className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-3 text-left text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--brand-cerulean)] hover:bg-[var(--bg-teal-soft)] cursor-pointer"
                   >
                     {prompt}
                   </button>
@@ -219,8 +221,11 @@ export function ChatAssistant({ initialPropertyId }: { initialPropertyId?: strin
           )}
 
           {messages.map((msg) => (
-            <div
+            <motion.div
               key={msg.id}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.22, ease: ARCHITECT_EASE }}
               className={`flex min-w-0 max-w-full flex-col gap-3 ${msg.role === 'USER' ? 'items-end' : 'items-start'}`}
             >
               <div
@@ -266,7 +271,7 @@ export function ChatAssistant({ initialPropertyId }: { initialPropertyId?: strin
                   ))}
                 </div>
               )}
-            </div>
+            </motion.div>
           ))}
 
           {isStreaming && (

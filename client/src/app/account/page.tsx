@@ -141,7 +141,7 @@ export default function AccountPage() {
           />
           <button
             type="submit"
-            className="inline-flex min-h-11 items-center rounded-lg bg-[#B93636] px-5 text-sm font-medium text-white hover:bg-[#9B2C2C] cursor-pointer"
+            className="inline-flex min-h-11 items-center rounded-lg bg-[var(--danger-solid)] px-5 text-sm font-medium text-white hover:bg-[var(--danger-solid-hover)] cursor-pointer"
           >
             Delete Account
           </button>

@@ -1,7 +1,9 @@
 'use client';
 
+import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { ArrowUpRight, Bath, BedDouble, Heart, Maximize2, Scale, Star } from 'lucide-react';
+import { ARCHITECT_EASE } from './motion-primitives';
 import { useAuth } from '@/hooks/useAuth';
 import { useFavorites } from '@/hooks/useFavorites';
 import { useCompareIds } from '@/lib/compare-store';
@@ -18,7 +20,11 @@ export function PropertyCard({ property }: { property: PropertyDTO }) {
   const compareDisabled = !isCompared && compareIds.length >= maxCompare;
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-[border-color,box-shadow] duration-150 hover:border-[var(--brand-sage)] hover:shadow-sm">
+    <motion.article
+      whileHover={{ y: -2 }}
+      transition={{ duration: 0.18, ease: ARCHITECT_EASE }}
+      className="group flex h-full flex-col overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-[border-color,box-shadow] duration-150 hover:border-[var(--brand-cerulean)] hover:shadow-sm"
+    >
       <div className="relative aspect-[3/2] w-full overflow-hidden bg-[var(--bg-muted)]">
         <img
           src={property.imageUrls[0] ?? '/images/properties/apt-1.jpg'}
@@ -30,7 +36,7 @@ export function PropertyCard({ property }: { property: PropertyDTO }) {
             className={`rounded-md px-2.5 py-1 text-xs font-medium ${
               property.status === 'AVAILABLE'
                 ? 'bg-[var(--accent-btn)] text-white'
-                : 'bg-[#B93636] text-white'
+                : 'bg-[var(--danger-solid)] text-white'
             }`}
           >
             {property.status === 'AVAILABLE' ? 'Available' : 'Unavailable'}
@@ -48,7 +54,7 @@ export function PropertyCard({ property }: { property: PropertyDTO }) {
             className="absolute right-3 top-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-[var(--bg-surface)]/95 text-[var(--text-primary)] shadow-sm transition-colors duration-150 hover:bg-[var(--bg-surface)] cursor-pointer"
           >
             <Heart
-              className={`h-4 w-4 ${isFav ? 'fill-[#B93636] text-[#B93636]' : ''}`}
+              className={`h-4 w-4 ${isFav ? 'fill-[#B42318] text-[#B42318]' : ''}`}
               strokeWidth={1.75}
               aria-hidden="true"
             />
@@ -72,10 +78,10 @@ export function PropertyCard({ property }: { property: PropertyDTO }) {
             </h3>
           </div>
           {property.reviewStats.averageRating !== null && (
-            <div className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[var(--bg-muted)] px-2 py-1 text-xs font-medium tabular-nums text-[var(--text-primary)]">
-              <Star className="h-3.5 w-3.5 fill-[#FF9C4C] text-[#FF9C4C]" aria-hidden="true" />
+            <div className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--brand-chartreuse)]/60 bg-[var(--accent-amber-bg)] px-2 py-1 text-xs font-medium tabular-nums text-[var(--accent-amber-ink)]">
+              <Star className="h-3.5 w-3.5 fill-[#CFD661] text-[#4E5617] dark:text-[#CFD661]" aria-hidden="true" />
               <span>{property.reviewStats.averageRating.toFixed(1)}</span>
-              <span className="text-[var(--text-muted)]">({property.reviewStats.approvedCount})</span>
+              <span className="opacity-75">({property.reviewStats.approvedCount})</span>
             </div>
           )}
         </div>
@@ -137,6 +143,6 @@ export function PropertyCard({ property }: { property: PropertyDTO }) {
           </button>
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 }

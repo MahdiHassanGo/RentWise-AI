@@ -78,7 +78,7 @@ export default function PropertyDetailPage() {
               className={`rounded-md px-3 py-1 text-xs font-medium ${
                 property.status === 'AVAILABLE'
                   ? 'bg-[var(--accent-btn)] text-white'
-                  : 'bg-[#B93636] text-white'
+                  : 'bg-[var(--danger-solid)] text-white'
               }`}
             >
               {property.status === 'AVAILABLE' ? 'Available' : 'Unavailable'}
@@ -202,7 +202,7 @@ export default function PropertyDetailPage() {
                 className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-sm font-medium hover:bg-[var(--bg-muted)] cursor-pointer"
               >
                 <Heart
-                  className={`h-4 w-4 ${isFav ? 'fill-[#B93636] text-[#B93636]' : ''}`}
+                  className={`h-4 w-4 ${isFav ? 'fill-[#B42318] text-[#B42318]' : ''}`}
                   strokeWidth={1.65}
                   aria-hidden="true"
                 />

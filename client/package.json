@@ -13,6 +13,7 @@
   "dependencies": {
     "@tanstack/react-query": "^5.76.1",
     "clsx": "^2.1.1",
+    "framer-motion": "^15.0.3",
     "lucide-react": "^0.511.0",
     "next": "^15.3.2",
     "next-themes": "^0.4.6",
@@ -21,17 +22,19 @@
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
     "tailwind-merge": "^3.3.0",
+    "three": "^0.188.0",
     "zod": "^3.24.4"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.1",
     "@eslint/eslintrc": "^3.3.1",
+    "@next/eslint-plugin-next": "^15.3.2",
     "@playwright/test": "^1.52.0",
     "@tailwindcss/postcss": "^4.1.7",
     "@types/node": "^22.15.3",
     "@types/react": "^19.1.4",
     "@types/react-dom": "^19.1.5",
-    "@next/eslint-plugin-next": "^15.3.2",
+    "@types/three": "^0.188.0",
     "eslint": "^9.26.0",
     "eslint-config-next": "^15.3.2",
     "eslint-plugin-react": "^7.37.5",

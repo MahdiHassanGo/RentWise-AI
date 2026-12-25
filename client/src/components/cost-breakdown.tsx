@@ -92,7 +92,7 @@ export function CostBreakdown({ costs }: { costs: CostBreakdownDTO }) {
       </div>
 
       {(costs.isIncompleteMonthlyEstimate || costs.isIncompleteMoveInEstimate) && (
-        <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-[var(--brand-apricot)]/45 bg-[var(--accent-amber-bg)] p-3.5 text-xs text-[var(--accent-amber-ink)]">
+        <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-[var(--brand-chartreuse)]/60 bg-[var(--accent-amber-bg)] p-3.5 text-xs text-[var(--accent-amber-ink)]">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.65} aria-hidden="true" />
           <span>
             Incomplete cost fields detected ({costs.missingCostFields.join(', ')}). Confirm exact fees directly with the property provider before signing.

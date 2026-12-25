@@ -69,7 +69,7 @@ export function ReviewSection({ propertyId }: { propertyId: string }) {
                 <span className="w-12 font-medium tabular-nums">{stars} star</span>
                 <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--bg-muted)]">
                   <div
-                    className="h-full rounded-full bg-[#FF9C4C]"
+                    className="h-full rounded-full bg-[var(--brand-cerulean)]"
                     style={{ width: `${pct}%` }}
                   />
                 </div>
@@ -100,8 +100,8 @@ export function ReviewSection({ propertyId }: { propertyId: string }) {
                     {formatEnumLabel(rev.aspect)} · {new Date(rev.createdAt).toLocaleDateString()}
                   </p>
                 </div>
-                <div className="flex items-center gap-1 rounded-md bg-[var(--bg-muted)] px-2.5 py-1 text-xs font-medium tabular-nums">
-                  <Star className="h-3.5 w-3.5 fill-[#FF9C4C] text-[#FF9C4C]" aria-hidden="true" />
+                <div className="flex items-center gap-1 rounded-md border border-[var(--brand-chartreuse)]/60 bg-[var(--accent-amber-bg)] px-2.5 py-1 text-xs font-medium tabular-nums text-[var(--accent-amber-ink)]">
+                  <Star className="h-3.5 w-3.5 fill-[#CFD661] text-[#4E5617] dark:text-[#CFD661]" aria-hidden="true" />
                   <span>{rev.rating}/5</span>
                 </div>
               </div>

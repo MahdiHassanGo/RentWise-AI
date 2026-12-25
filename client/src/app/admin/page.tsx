@@ -182,7 +182,7 @@ export default function AdminPage() {
                   <button
                     type="button"
                     onClick={() => moderateMutation.mutate({ id: r.id, decision: 'REJECTED' })}
-                    className="min-h-10 rounded-lg bg-[#B93636] px-4 text-xs font-medium text-white hover:bg-[#9B2C2C] cursor-pointer"
+                    className="min-h-10 rounded-lg bg-[var(--danger-solid)] px-4 text-xs font-medium text-white hover:bg-[var(--danger-solid-hover)] cursor-pointer"
                   >
                     Reject
                   </button>

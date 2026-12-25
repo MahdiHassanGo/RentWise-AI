@@ -9,20 +9,20 @@ Full-stack residential property discovery, canonical cost calculation, multi-pro
 
 ## Product Showcase
 
-### 1. Landing & Budget-First Search
+### 1. Landing & Interactive 3D Hero Search
 ![Home & Hero Cost Search](docs/screenshots/home-hero.jpg)
 
 ### 2. Explore Catalog & Strict Hard Filtering
 ![Explore Residences & Hard Filters](docs/screenshots/explore-catalog.jpg)
 
-### 3. Side-by-Side Comparison Matrix
+### 3. Property Detail & Monthly Cost Breakdown
+![Property Detail & Cost Breakdown](docs/screenshots/property-detail.png)
+
+### 4. Side-by-Side Comparison Matrix
 ![Side-by-Side Comparison Matrix](docs/screenshots/compare-matrix.png)
 
-### 4. Evidence-Grounded AI Advisor (`[P#]` & `[R#]` Citations)
-![AI Advisor Verified Chat & Evidence Citations](docs/screenshots/ai-advisor-chat.jpg)
-
-### 5. Saved Residences
-![Saved Residences](docs/screenshots/saved-residences.jpg)
+### 5. Evidence-Grounded AI Advisor (`[P#]` & `[R#]` Citations)
+![AI Advisor Verified Chat & Evidence Citations](docs/screenshots/ai-advisor-chat.png)
 
 ---
 

@@ -67,7 +67,7 @@ export function CostBreakdown({ costs }: { costs: CostBreakdownDTO }) {
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 id="cost-breakdown-heading" className="text-lg font-semibold text-[var(--text-primary)]">
-            Canonical Financial Breakdown
+            Monthly and move-in costs
           </h2>
           <p className="mt-1 text-xs text-[var(--text-secondary)]">
             Monthly and upfront charges calculated together in {costs.currency}.

@@ -77,13 +77,13 @@ function ExploreContent() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-6">
+      <div className="rw-banner">
         <div>
           <h1 className="font-display text-3xl font-normal text-[var(--text-primary)] sm:text-4xl">
-            Explore Dhaka Residences
+            Homes in Dhaka
           </h1>
           <p className="mt-1 text-sm tabular-nums text-[var(--text-secondary)]">
-            {meta ? `${meta.total} homes available to inspect` : 'Loading catalog...'}
+            {isError ? 'Search interrupted' : meta ? `${meta.total} ${meta.total === 1 ? 'home' : 'homes'} found` : 'Searching…'}
           </p>
         </div>
 
@@ -107,7 +107,7 @@ function ExploreContent() {
             ) : (
               <MapIcon className="h-4 w-4 text-[var(--accent-teal-strong)]" aria-hidden="true" />
             )}
-            <span>{showSchematic ? 'Hide Area Index' : 'Area Quick Index'}</span>
+            <span>{showSchematic ? 'Hide neighborhoods' : 'Neighborhoods'}</span>
           </button>
 
           <div>
@@ -120,7 +120,7 @@ function ExploreContent() {
               onChange={(e) => updateUrlFilters({ ...filters, sort: e.target.value, page: 1 })}
               className="min-h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 text-sm font-medium"
             >
-              <option value="newest">Newest updated</option>
+              <option value="newest">Recently updated</option>
               <option value="total_cost_asc">Est. monthly cost: Low to High</option>
               <option value="total_cost_desc">Est. monthly cost: High to Low</option>
               <option value="rent_asc">Base rent: Low to High</option>
@@ -141,7 +141,7 @@ function ExploreContent() {
             className="mt-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-sm"
           >
             <p className="text-xs font-semibold text-[var(--text-secondary)]">
-              Illustrative Area Directory — Select a Dhaka zone to scope search results
+              Choose a neighborhood to filter homes
             </p>
             <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4 md:grid-cols-6">
               {DHAKA_NEIGHBORHOODS.map((area) => {
@@ -177,7 +177,7 @@ function ExploreContent() {
           <span className="inline-flex items-center gap-2 font-medium text-[var(--text-primary)]">
             <SwellingRingDot burstKey={compareIds.length} className="text-[var(--accent-teal-strong)]" />
             <span className="tabular-nums">
-              {compareIds.length} of 4 residences selected for side-by-side comparison
+              {compareIds.length} of 4 homes selected
             </span>
           </span>
           <div className="flex items-center gap-3">
@@ -202,7 +202,7 @@ function ExploreContent() {
         </div>
       )}
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[288px_1fr]">
+      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[264px_minmax(0,1fr)]">
         <aside
           aria-label="Property filters"
           className="hidden h-fit rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-sm lg:sticky lg:top-28 lg:block"
@@ -216,7 +216,7 @@ function ExploreContent() {
 
         <div>
           {isLoading ? (
-            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {[1, 2, 3, 4, 5, 6].map((i) => (
                 <div
                   key={i}
@@ -258,7 +258,7 @@ function ExploreContent() {
             </div>
           ) : (
             <>
-              <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
                 {items.map((property, index) => (
                   <CardSlideIn key={property.id} index={index}>
                     <PropertyCard property={property} />
@@ -269,7 +269,7 @@ function ExploreContent() {
               {meta && meta.totalPages > 1 && (
                 <nav
                   aria-label="Pagination"
-                  className="mt-10 flex items-center justify-center gap-3"
+                  className="mt-10 flex flex-wrap items-center justify-center gap-3"
                 >
                   <button
                     type="button"

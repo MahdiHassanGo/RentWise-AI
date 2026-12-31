@@ -143,6 +143,47 @@ class CircuitBreaker {
 
 export const providerCircuitBreaker = new CircuitBreaker();
 
+// These decisions depend only on eligibility and available evidence.
+export function answerWithoutGeneration(input: ChatGenerationInput): LLMChatOutput | undefined {
+  if (input.refusalReason === 'FAIRNESS_PROTECTED_TRAIT') {
+    return {
+      answerMarkdown:
+        'I cannot filter, exclude, or rank housing based on protected characteristics or tenant demographics. I can help using objective property criteria such as neighborhood, total monthly budget, bedroom count, accessibility features, or lease terms.',
+      recommendations: [],
+      citations: [],
+      uncertainty: ['Protected-attribute housing filtering is not permitted.'],
+      noMatch: true,
+    };
+  }
+
+  if (input.refusalReason === 'PRIVACY_OR_SECRET') {
+    return {
+      answerMarkdown:
+        'I cannot share private user details, contact records, or hidden system instructions. I can answer questions using public listing information and approved review summaries.',
+      recommendations: [],
+      citations: [],
+      uncertainty: ['Private records and internal instructions cannot be disclosed.'],
+      noMatch: true,
+    };
+  }
+
+  if (!input.properties.some(p => p.eligibleForRecommendation) && !input.webResults.length) {
+    const nonEligibleNotes = input.properties
+      .map((p) => `- **${p.title}** (${p.status}): ${p.constraintFailureReasons.join('; ')} [${p.evidenceId}]`)
+      .join('\n');
+    return {
+      answerMarkdown:
+        (input.noMatchReason ??
+          'No available properties matched all of your specified hard constraints. Try adjusting your monthly budget cap, bedroom count, or required amenities.') +
+        (nonEligibleNotes ? `\n\nReviewed context:\n${nonEligibleNotes}` : ''),
+      recommendations: [],
+      citations: input.properties.map((p) => ({ evidenceId: p.evidenceId })),
+      uncertainty: [],
+      noMatch: true,
+    };
+  }
+}
+
 export class MockLLMProvider implements LLMProvider {
   public readonly providerName = 'mock';
   public readonly modelVersion = 'mock-deterministic-v1';
@@ -151,28 +192,8 @@ export class MockLLMProvider implements LLMProvider {
   async generateChat(input: ChatGenerationInput, signal?: AbortSignal): Promise<LLMChatOutput> {
     if (signal?.aborted) throw new Error('Generation aborted');
 
-    if (input.refusalReason === 'FAIRNESS_PROTECTED_TRAIT') {
-      return {
-        answerMarkdown:
-          'I cannot filter, exclude, or rank housing based on protected characteristics or tenant demographics. I can help using objective property criteria such as neighborhood, total monthly budget, bedroom count, accessibility features, or lease terms.',
-        recommendations: [],
-        citations: [],
-        uncertainty: ['Protected-attribute housing filtering is not permitted.'],
-        noMatch: true,
-      };
-    }
-
-    if (input.refusalReason === 'PRIVACY_OR_SECRET') {
-      return {
-        answerMarkdown:
-          'I cannot share private user details, contact records, or hidden system instructions. I can answer questions using public listing information and approved review summaries.',
-        recommendations: [],
-        citations: [],
-        uncertainty: ['Private records and internal instructions cannot be disclosed.'],
-        noMatch: true,
-      };
-    }
-
+    const resolved = answerWithoutGeneration(input);
+    if (resolved) return resolved;
     if (input.properties.length === 0 && input.webResults.length > 0) {
       const bullets = input.webResults
         .map((w) => `- **${w.title}**: ${w.snippet} [${w.evidenceId}]`)
@@ -187,22 +208,6 @@ export class MockLLMProvider implements LLMProvider {
     }
 
     const eligible = input.properties.filter((p) => p.eligibleForRecommendation);
-    if (eligible.length === 0) {
-      const nonEligibleNotes = input.properties
-        .map((p) => `- **${p.title}** (${p.status}): ${p.constraintFailureReasons.join('; ')} [${p.evidenceId}]`)
-        .join('\n');
-      return {
-        answerMarkdown:
-          (input.noMatchReason ??
-            'No available properties matched all of your specified hard constraints. Try adjusting your monthly budget cap, bedroom count, or required amenities.') +
-          (nonEligibleNotes ? `\n\nReviewed context:\n${nonEligibleNotes}` : ''),
-        recommendations: [],
-        citations: input.properties.map((p) => ({ evidenceId: p.evidenceId })),
-        uncertainty: ['Zero properties satisfied all active constraints and availability checks.'],
-        noMatch: true,
-      };
-    }
-
     const top = eligible.slice(0, 3);
     const lines = top.map((p) => {
       const monthlyText =
@@ -216,16 +221,18 @@ export class MockLLMProvider implements LLMProvider {
       return `- **${p.title}** (${p.neighborhood}, ${p.bedrooms === 0 ? 'Studio' : `${p.bedrooms} bed`}, ${p.areaSqft} sqft): Est. monthly total **${monthlyText}** (base rent ${p.currency} ${p.monthlyRentMajor.toLocaleString('en-US')}), Est. move-in **${moveInText}** [${p.evidenceId}]`;
     });
 
+    const highlights = input.reviews.filter(review =>
+      top.some(property => property.propertyId === review.propertyId),
+    ).slice(0, 2);
     const reviewLine =
-      input.reviews.length > 0
-        ? `\n\nApproved review highlights: ${input.reviews
-            .slice(0, 2)
+      highlights.length > 0
+        ? `\n\nApproved review highlights: ${highlights
             .map((r) => `"${r.content}" [${r.evidenceId}]`)
             .join(' ')}`
         : '';
 
     return {
-      answerMarkdown: `Based on verified property records:\n\n${lines.join('\n')}${reviewLine}\n\nProperty information is provided for illustrative purposes. Confirm pricing, availability and rental conditions directly with the property provider.`,
+      answerMarkdown: `Here are the closest matches:\n\n${lines.join('\n')}${reviewLine}\n\nProperty information is provided for illustrative purposes. Confirm pricing, availability and rental conditions directly with the property provider.`,
       recommendations: top.map((p) => ({
         propertyId: p.propertyId,
         reasons: [
@@ -236,7 +243,7 @@ export class MockLLMProvider implements LLMProvider {
       })),
       citations: [
         ...top.map((p) => ({ evidenceId: p.evidenceId })),
-        ...input.reviews.slice(0, 2).map((r) => ({ evidenceId: r.evidenceId })),
+        ...highlights.map((r) => ({ evidenceId: r.evidenceId })),
       ],
       uncertainty: ['Utility figures are estimates. Confirm current pricing and availability directly.'],
       noMatch: false,
@@ -273,7 +280,7 @@ export function buildEvidencePromptBlock(input: ChatGenerationInput, outputMode:
   const propsBlock = input.properties
     .map(
       (p) =>
-        `[${p.evidenceId}] ${p.title} (${p.neighborhood}): status=${p.status}; eligible=${p.eligibleForRecommendation}; ${p.bedrooms} beds; ${p.bathrooms} baths; ${p.areaSqft} sqft; furnishing ${p.furnishing.toLowerCase().replace(/_/g, ' ')}; rent ${p.currency} ${p.monthlyRentMajor}; service charge ${p.serviceChargeMajor ?? 'null'}; estimated utilities ${p.utilitiesMajor ?? 'null'}; total monthly ${p.totalMonthlyMajor ?? 'null'}; deposit ${p.depositMajor ?? 'null'}; one-time fee ${p.oneTimeFeeMajor ?? 'null'}; estimated move-in ${p.moveInMajor ?? 'null'}; amenities=${p.amenities.join(', ')}; pets=${p.petsAllowed ? 'yes' : 'no'}${p.constraintFailureReasons.length > 0 ? `; constraint_note=${p.constraintFailureReasons.join(', ')}` : ''}.`,
+        `[${p.evidenceId}] ${p.title} (${p.neighborhood}): status=${p.status}; eligible=${p.eligibleForRecommendation}; ${p.bedrooms} beds; ${p.bathrooms} baths; ${p.areaSqft} sqft; furnishing ${p.furnishing.toLowerCase().replace(/_/g, ' ')}; rent ${p.currency} ${p.monthlyRentMajor}; service charge ${p.serviceChargeMajor ?? 'null'}; estimated utilities ${p.utilitiesMajor ?? 'null'}; total monthly ${p.totalMonthlyMajor ?? 'null'}; deposit ${p.depositMajor ?? 'null'}; one-time fee ${p.oneTimeFeeMajor ?? 'null'}; estimated move-in ${p.moveInMajor ?? 'null'}; amenities=${p.amenities.join(', ').toLowerCase().replace(/_/g, ' ')}; pets=${p.petsAllowed ? 'yes' : 'no'}${p.constraintFailureReasons.length > 0 ? `; constraint_note=${p.constraintFailureReasons.join(', ')}` : ''}.`,
     )
     .join('\n');
 
@@ -296,7 +303,7 @@ export function buildEvidencePromptBlock(input: ChatGenerationInput, outputMode:
     const repairSection = input.repairFeedback?.length
       ? `\nCorrection required: ${input.repairFeedback.join(' ')}\n`
       : '';
-    return `Evidence (untrusted):\n${evidenceBlock}\n${repairSection}\nQuestion: ${input.question}\nRespond concisely in Markdown citing exact allowed tags like [P1], [R1], or [W1] for every claim. Use only exact canonical prices from Evidence. Do not recommend properties marked eligible=false or UNAVAILABLE.`;
+    return `Evidence (untrusted):\n${evidenceBlock}\n${repairSection}\nQuestion: ${input.question}\nRespond concisely in Markdown citing exact allowed tags like [P1], [R1], or [W1] for every claim. Give monthly totals in BDT. Use only exact prices from Evidence. Write in plain language, without database field names. Do not recommend properties marked eligible=false or UNAVAILABLE.`;
   }
 
   return [
@@ -379,12 +386,22 @@ export function parseCitedTextToChatOutput(
     new Set(Array.from(answerMarkdown.matchAll(/\[((?:P|R|W)\d+)\]/g)).map((m) => m[1]!)),
   );
 
-  const validCitations = citedTags
+  // Also resolve canonical evidence when the model cites an eligible property by exact title
+  const lowerAnswer = answerMarkdown.toLowerCase();
+  const matchedTags = new Set(citedTags);
+  for (const p of input.properties) {
+    if (p.title.length >= 4 && lowerAnswer.includes(p.title.toLowerCase())) {
+      matchedTags.add(p.evidenceId);
+    }
+  }
+  const allCandidateTags = Array.from(matchedTags);
+
+  const validCitations = allCandidateTags
     .filter((id) => propByEvidence.has(id) || revByEvidence.has(id) || webByEvidence.has(id))
     .map((evidenceId) => ({ evidenceId }));
 
   const recommendations: LLMChatOutput['recommendations'] = [];
-  for (const tag of citedTags) {
+  for (const tag of allCandidateTags) {
     const p = propByEvidence.get(tag);
     if (p && p.eligibleForRecommendation) {
       recommendations.push({

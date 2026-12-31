@@ -70,9 +70,10 @@ export async function deleteOwnerChatSession(sessionId: string, ownerUserId: str
 
 export async function listOwnerChatMessages(sessionId: string, ownerUserId: string) {
   await getOwnerChatSessionOrThrow(sessionId, ownerUserId);
-  return prisma.chatMessage.findMany({
+  const messages = await prisma.chatMessage.findMany({
     where: { sessionId },
-    orderBy: { createdAt: 'asc' },
+    // USER precedes ASSISTANT for messages created in a single transaction.
+    orderBy: [{ createdAt: 'desc' }, { role: 'desc' }, { id: 'desc' }],
     take: 100,
     select: {
       id: true,
@@ -84,4 +85,5 @@ export async function listOwnerChatMessages(sessionId: string, ownerUserId: stri
       createdAt: true,
     },
   });
+  return messages.reverse();
 }

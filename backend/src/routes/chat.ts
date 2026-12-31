@@ -195,7 +195,7 @@ export function createChatRouter(): Router {
         // Fetch LATEST 20 completed messages in chronological order before claiming current turn
         const latestHistoryDesc = await prisma.chatMessage.findMany({
           where: { sessionId, status: 'COMPLETED' },
-          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+          orderBy: [{ createdAt: 'desc' }, { role: 'desc' }, { id: 'desc' }],
           take: 20,
           select: { role: true, content: true },
         });
@@ -320,6 +320,7 @@ export function createChatRouter(): Router {
 
         const metaPayload = {
           bufferedStreaming: true,
+          contextPropertyIds: req.body.contextPropertyIds ?? [],
           aiMode: graphResult.isMock ? 'mock' : 'live',
           provider: graphResult.providerName,
           modelVersion: graphResult.modelVersion,

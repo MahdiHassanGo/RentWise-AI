@@ -46,7 +46,7 @@ export function SiteHeader() {
           <BrandLogo />
         </Link>
 
-        <nav aria-label="Primary navigation" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active =
@@ -105,13 +105,13 @@ export function SiteHeader() {
         <div className="flex items-center gap-2">
           <ThemeToggle />
           {user ? (
-            <div className="hidden items-center gap-2 md:flex">
+            <div className="hidden items-center gap-2 lg:flex">
               <Link
                 href="/account"
                 className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 text-sm font-medium text-[var(--text-primary)] transition-[background-color] duration-150 hover:bg-[var(--bg-muted)]"
               >
                 <User className="h-4 w-4 text-[var(--accent-teal-strong)]" strokeWidth={1.65} aria-hidden="true" />
-                <span>{user.displayName}</span>
+                <span className="max-w-28 truncate">{user.displayName}</span>
               </Link>
               <button
                 type="button"
@@ -122,7 +122,7 @@ export function SiteHeader() {
               </button>
             </div>
           ) : (
-            <div className="hidden items-center gap-2 md:flex">
+            <div className="hidden items-center gap-2 lg:flex">
               <Link
                 href="/login"
                 className="inline-flex min-h-11 items-center rounded-lg px-3.5 text-sm font-medium text-[var(--text-secondary)] transition-[background-color] duration-150 hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]"
@@ -144,7 +144,7 @@ export function SiteHeader() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--border-subtle)] md:hidden cursor-pointer"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--border-subtle)] lg:hidden cursor-pointer"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" strokeWidth={1.65} aria-hidden="true" />
@@ -162,7 +162,7 @@ export function SiteHeader() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.18, ease: ARCHITECT_EASE }}
-            className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-4 md:hidden"
+            className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-4 lg:hidden"
           >
             <nav aria-label="Mobile navigation" className="flex flex-col gap-1.5">
               {navItems.map((item) => {

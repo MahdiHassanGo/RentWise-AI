@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
+import { usePropertyDetail } from '@/hooks/useProperties';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import {
@@ -7,6 +9,7 @@ import {
   ArrowUpRight,
   BedDouble,
   Compass,
+  History,
   Plus,
   RotateCcw,
   Send,
@@ -19,16 +22,20 @@ import { formatBdtFromMinor } from '@/lib/formatting';
 import { ChatMarkdown } from './chat-markdown';
 import {
   ARCHITECT_EASE,
-  attachDirectionFillHandlers,
   CardSlideIn,
-  SwellingRingDot,
 } from './motion-primitives';
 import { SourceCard } from './source-card';
 
 const SAMPLE_PROMPTS = [
-  'Find 2-bedroom homes in Dhanmondi under BDT 35,000 total monthly cost with a lift.',
-  'Calculate estimated monthly and move-in cost for Urban Nest 001.',
-  'What clauses should a tenant verify before signing a residential lease agreement?',
+  'Find a 2-bedroom home in Dhanmondi with a lift for under ৳35,000 a month.',
+  'Show me furnished homes in Banani with parking.',
+  'Find pet-friendly homes in Mirpur below ৳30,000.',
+];
+
+const LISTING_PROMPTS = [
+  'What will I pay each month, including utilities?',
+  'How much do I need to move in?',
+  'What do resident reviews say about maintenance?',
 ];
 
 function RecommendedCardsGrid({ cards }: { cards: RecommendedChatCard[] }) {
@@ -78,9 +85,12 @@ function RecommendedCardsGrid({ cards }: { cards: RecommendedChatCard[] }) {
 
 export function ChatAssistant({ initialPropertyId }: { initialPropertyId?: string }) {
   const { user, loading } = useAuth();
-  const fillHandlers = attachDirectionFillHandlers();
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const thread = useRef<HTMLDivElement>(null);
+
   const {
     sessions,
+    propertyId,
     activeSessionId,
     setActiveSessionId,
     messages,
@@ -94,17 +104,25 @@ export function ChatAssistant({ initialPropertyId }: { initialPropertyId?: strin
     draft,
     setDraft,
     canRetry,
-    createNewSession,
     deleteSession,
     sendMessage,
     retryLast,
     cancelStream,
   } = useChat(initialPropertyId);
 
+  const { data: listing } = usePropertyDetail(propertyId ?? '');
+  const lastQuestion = messages.filter(m => m.role === 'USER').at(-1)?.id;
+  useEffect(() => {
+    const panel = thread.current;
+    const questions = panel?.querySelectorAll<HTMLElement>('[data-question]');
+    const question = questions?.[questions.length - 1];
+    if (panel && question) panel.scrollTop = question.offsetTop - 16;
+  }, [lastQuestion]);
+
   if (loading) {
     return (
       <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-10 text-center text-sm text-[var(--text-secondary)]">
-        Checking authenticated session...
+        Opening your chats…
       </div>
     );
   }
@@ -115,15 +133,15 @@ export function ChatAssistant({ initialPropertyId }: { initialPropertyId?: strin
         <div className="mx-auto inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--bg-teal-soft)] text-[var(--accent-teal-strong)]">
           <Compass className="h-5 w-5" strokeWidth={1.65} aria-hidden="true" />
         </div>
-        <h2 className="mt-4 text-xl font-semibold text-[var(--text-primary)]">
-          Sign in to access the AI Rental Advisor
-        </h2>
+        <h1 className="mt-4 text-4xl">
+          Ask RentWise AI
+        </h1>
         <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-          Persistent conversation history and source-verified property intelligence are linked to your private account. Browse and compare listings openly anytime.
+          Sign in to ask about monthly costs, move-in fees and resident reviews. Your chats will be saved here.
         </p>
         <div className="mt-6 flex justify-center gap-3">
           <Link
-            href="/login"
+            href={'/login?next=chat' + (initialPropertyId ? '&propertyId=' + encodeURIComponent(initialPropertyId) : '')}
             className="inline-flex min-h-11 items-center rounded-lg bg-[var(--accent-btn)] px-5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-btn-hover)]"
           >
             Sign in
@@ -140,23 +158,32 @@ export function ChatAssistant({ initialPropertyId }: { initialPropertyId?: strin
   }
 
   return (
-    <div className="grid min-w-0 gap-6 lg:grid-cols-[270px_minmax(0,1fr)]">
+    <div className="rw-chat min-w-0">
       <aside
         aria-label="Saved conversations"
         className="flex h-fit min-w-0 flex-col gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-sm"
       >
         <button
           type="button"
-          {...fillHandlers}
-          onClick={() => void createNewSession('New rental search')}
-          className="rw-dir-fill inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent-btn)] px-4 text-sm font-medium text-white transition-transform duration-150 active:scale-[0.98] cursor-pointer"
+
+          disabled={isStreaming}
+          onClick={() => { setActiveSessionId(null); setHistoryOpen(false); }}
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent-btn)] px-4 text-sm font-medium text-white transition-transform duration-150 active:scale-[0.98] cursor-pointer"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
-          <span>New conversation</span>
+          <span>New chat</span>
         </button>
 
-        <div className="max-h-[420px] space-y-1.5 overflow-y-auto">
-          {sessions.length === 0 ? (
+        <button type="button" aria-expanded={historyOpen} aria-controls="history"
+          onClick={() => setHistoryOpen(!historyOpen)}
+          className="inline-flex items-center gap-2 px-3 text-sm lg:hidden">
+          <History size={16} aria-hidden /> History
+        </button>
+        <div id="history" className={`${historyOpen ? 'block' : 'hidden'} max-h-[56vh] space-y-1.5 overflow-y-auto lg:block`}>
+          <p className="px-3 py-2 text-sm font-semibold">Recent chats</p>
+          {initialPropertyId ? (
+            <Link href="/chat" className="block p-3 text-sm underline">Open all conversations</Link>
+          ) : sessions.length === 0 ? (
             <p className="py-6 text-center text-xs text-[var(--text-secondary)]">
               No saved conversations yet.
             </p>
@@ -172,7 +199,8 @@ export function ChatAssistant({ initialPropertyId }: { initialPropertyId?: strin
               >
                 <button
                   type="button"
-                  onClick={() => setActiveSessionId(s.id)}
+                  disabled={isStreaming}
+                  onClick={() => { setActiveSessionId(s.id); setHistoryOpen(false); }}
                   className="min-h-8 flex-1 truncate text-left cursor-pointer"
                 >
                   {s.title}
@@ -180,7 +208,8 @@ export function ChatAssistant({ initialPropertyId }: { initialPropertyId?: strin
                 <button
                   type="button"
                   aria-label={`Delete conversation ${s.title}`}
-                  onClick={() => void deleteSession(s.id)}
+                  disabled={isStreaming}
+                  onClick={() => { if (window.confirm('Delete this conversation?')) void deleteSession(s.id); }}
                   className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--danger)] cursor-pointer"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -195,14 +224,8 @@ export function ChatAssistant({ initialPropertyId }: { initialPropertyId?: strin
         aria-label="Conversation panel"
         className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-sm"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-muted)] px-5 py-3 text-xs">
-          <div className="flex items-center gap-2 font-medium text-[var(--text-primary)]">
-            <SwellingRingDot
-              live={isStreaming}
-              className={isStreaming ? 'text-[var(--brand-cerulean)]' : 'text-[var(--positive)]'}
-            />
-            <span>RentWise Advisory Engine · Verified Catalog & Canonical Pricing</span>
-          </div>
+        <div className="rw-chat-head flex flex-wrap items-center justify-between gap-2 text-xs">
+          <h1>RentWise <em className="text-[var(--lime)]">Advisor</em></h1>
           {statusMessage && (
             <span role="status" aria-live="polite" className="text-[var(--text-secondary)]">
               {statusMessage}
@@ -210,21 +233,28 @@ export function ChatAssistant({ initialPropertyId }: { initialPropertyId?: strin
           )}
         </div>
 
-        <div className="min-h-[430px] max-h-[620px] flex-1 space-y-6 overflow-y-auto p-5">
+        {propertyId && (
+          <div className="flex flex-wrap justify-between gap-2 bg-[var(--bg-teal-soft)] px-5 py-3 text-sm">
+            <Link href={'/properties/' + propertyId}>{listing?.data.title ?? 'Selected home'}</Link>
+            <Link className="underline" onClick={() => setActiveSessionId(null)} href="/chat">Search all homes</Link>
+          </div>
+        )}
+        <div ref={thread} className="rw-chat-thread relative space-y-5" aria-label="Messages" role="region" tabIndex={0}>
           {messages.length === 0 && !isStreaming && (
-            <div className="space-y-4 py-6">
+            <div className="rw-welcome space-y-4">
+              <h2>{initialPropertyId ? 'Questions about this home?' : 'Where would you like to live?'}</h2>
               <p className="text-sm text-[var(--text-secondary)]">
-                Ask about eligible Dhaka residences, transparent monthly & move-in cost totals, amenity tradeoffs, or lease diligence checkpoints.
+                {initialPropertyId ? 'Check the costs and reviews for this listing.' : 'Tell me your neighborhood, monthly budget and must-haves.'}
               </p>
               <div className="grid gap-2.5 sm:grid-cols-1">
-                {SAMPLE_PROMPTS.map((prompt) => (
+                {(initialPropertyId ? LISTING_PROMPTS : SAMPLE_PROMPTS).map((prompt) => (
                   <button
                     key={prompt}
                     type="button"
                     onClick={() => void sendMessage(prompt)}
                     className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-3 text-left text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--brand-cerulean)] hover:bg-[var(--bg-teal-soft)] cursor-pointer"
                   >
-                    {prompt}
+                    {prompt}<ArrowUpRight size={18} aria-hidden />
                   </button>
                 ))}
               </div>
@@ -234,16 +264,17 @@ export function ChatAssistant({ initialPropertyId }: { initialPropertyId?: strin
           {messages.map((msg) => (
             <motion.div
               key={msg.id}
+              data-question={msg.role === 'USER' ? true : undefined}
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.22, ease: ARCHITECT_EASE }}
               className={`flex min-w-0 max-w-full flex-col gap-3 ${msg.role === 'USER' ? 'items-end' : 'items-start'}`}
             >
               <div
-                className={`min-w-0 max-w-full sm:max-w-3xl rounded-xl px-4 py-3.5 text-sm leading-relaxed ${
+                className={`min-w-0 max-w-full w-fit rounded-xl px-4 py-3.5 text-sm leading-relaxed ${
                   msg.role === 'USER'
                     ? 'bg-[var(--accent-btn)] text-white'
-                    : 'border border-[var(--border-subtle)] bg-[var(--bg-canvas)]'
+                    : 'rw-answer'
                 }`}
               >
                 {msg.role === 'USER' ? (
@@ -254,7 +285,7 @@ export function ChatAssistant({ initialPropertyId }: { initialPropertyId?: strin
               </div>
 
               {msg.role === 'ASSISTANT' && msg.metadata && (
-                <div className="flex flex-wrap gap-2 text-[11px]">
+                <div className="flex flex-wrap gap-2 text-xs">
                   {msg.metadata.usedWebFallback && (
                     <span className="rounded-full bg-[var(--bg-muted)] px-2.5 py-0.5 font-medium text-[var(--text-secondary)]">
                       Includes General Guidance Sources
@@ -277,6 +308,7 @@ export function ChatAssistant({ initialPropertyId }: { initialPropertyId?: strin
 
               {msg.citations && msg.citations.length > 0 && (
                 <div className="grid w-full max-w-3xl gap-2.5 sm:grid-cols-2">
+                  <h3 className="col-span-full text-sm">Sources</h3>
                   {msg.citations.map((c) => (
                     <SourceCard key={`${msg.id}-${c.evidenceId}`} source={c} />
                   ))}
@@ -287,12 +319,12 @@ export function ChatAssistant({ initialPropertyId }: { initialPropertyId?: strin
 
           {isStreaming && (
             <div className="flex min-w-0 max-w-full flex-col items-start gap-3">
-              <div className="min-w-0 max-w-full sm:max-w-3xl rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-3.5 text-sm">
+              <div className="min-w-0 max-w-full w-fit rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-3.5 text-sm">
                 {streamingContent ? (
                   <ChatMarkdown content={streamingContent} />
                 ) : (
                   <p className="text-[var(--text-secondary)]">
-                    Checking hard constraints and canonical property records...
+                    Checking listings and costs…
                   </p>
                 )}
               </div>
@@ -354,12 +386,12 @@ export function ChatAssistant({ initialPropertyId }: { initialPropertyId?: strin
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) {
+                  if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                     e.preventDefault();
                     void sendMessage(draft);
                   }
                 }}
-                placeholder="Ask about neighborhood options, total BDT monthly costs, amenities, or tenant reviews..."
+                placeholder="Ask about a home or budget…"
                 className="rw-resizing-field w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm"
               />
             </div>
@@ -375,9 +407,9 @@ export function ChatAssistant({ initialPropertyId }: { initialPropertyId?: strin
             ) : (
               <button
                 type="submit"
-                {...fillHandlers}
+
                 disabled={!draft.trim()}
-                className="rw-dir-fill inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[var(--accent-btn)] px-5 text-sm font-medium text-white transition-transform duration-150 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[var(--accent-btn)] px-5 text-sm font-medium text-white transition-transform duration-150 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
               >
                 <Send className="h-4 w-4" aria-hidden="true" />
                 <span>Send</span>

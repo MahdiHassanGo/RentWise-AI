@@ -6,7 +6,6 @@ import { useState } from 'react';
 import {
   attachDirectionFillHandlers,
   SwellingRingDot,
-  ViewfinderBrackets,
 } from './motion-primitives';
 import { useAuth } from '@/hooks/useAuth';
 import { useFavorites } from '@/hooks/useFavorites';
@@ -26,13 +25,12 @@ export function PropertyCard({ property }: { property: PropertyDTO }) {
   const compareDisabled = !isCompared && compareIds.length >= maxCompare;
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[var(--brand-cerulean)]">
-      <div className="rw-viewfinder relative aspect-[3/2] w-full overflow-hidden bg-[var(--bg-muted)]">
-        <ViewfinderBrackets color="var(--brand-cream)" />
+    <article className="rw-listing group flex h-full flex-col overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[var(--brand-cerulean)]">
+      <div className="relative aspect-[3/2] w-full overflow-hidden bg-[var(--bg-muted)]">
         <img
           src={property.imageUrls[0] ?? '/images/properties/apt-1.jpg'}
           alt={`${property.title} residential interior and exterior photo in ${property.neighborhood}`}
-          className="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]"
+          loading="lazy" className="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]"
         />
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           <span
@@ -80,16 +78,16 @@ export function PropertyCard({ property }: { property: PropertyDTO }) {
         )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-3.5 p-5">
+      <div className="flex flex-1 flex-col gap-4 p-4">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="text-xs font-medium text-[var(--accent-teal-strong)]">
-              {property.neighborhood} · {formatEnumLabel(property.propertyType)}
+              {property.neighborhood} · {property.isSynthetic ? 'Sample listing' : formatEnumLabel(property.propertyType)}
             </p>
             <h3 className="mt-1 truncate text-base font-semibold text-[var(--text-primary)]">
               <Link
                 href={`/properties/${property.id}`}
-                className="rw-built-underline hover:text-[var(--accent-teal-strong)]"
+                className="block truncate hover:text-[var(--accent-teal-strong)] hover:underline underline-offset-4"
               >
                 {property.title}
               </Link>
@@ -104,15 +102,15 @@ export function PropertyCard({ property }: { property: PropertyDTO }) {
           )}
         </div>
 
-        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
+        <div className="rw-price p-3.5">
           <div className="flex items-baseline justify-between gap-2">
-            <span className="text-xs text-[var(--text-secondary)]">Est. Monthly Total</span>
+            <span className="text-xs text-[var(--text-secondary)]">Monthly estimate</span>
             <span className="text-lg font-semibold tabular-nums text-[var(--text-primary)]">
               {formatBdtFromMinor(property.costs.totalMonthlyCost, property.currency)}
             </span>
           </div>
           <div className="mt-1.5 flex items-baseline justify-between gap-2 text-xs text-[var(--text-secondary)]">
-            <span>Base Monthly Rent</span>
+            <span>Base rent</span>
             <span className="font-medium tabular-nums text-[var(--text-primary)]">
               {formatBdtFromMinor(property.costs.monthlyRent, property.currency)}/mo
             </span>

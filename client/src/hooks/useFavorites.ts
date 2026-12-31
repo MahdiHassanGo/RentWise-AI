@@ -37,6 +37,8 @@ export function useFavorites() {
     favorites: query.data?.data ?? [],
     favoriteIds,
     isLoading: query.isLoading,
+    isError: query.isError,
+    retry: query.refetch,
     toggleFavorite: (propertyId: string) => {
       if (!user) return;
       if (favoriteIds.has(propertyId)) {

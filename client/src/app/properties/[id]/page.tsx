@@ -61,7 +61,7 @@ export default function PropertyDetailPage() {
   const isCompared = compareIds.includes(property.id);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-10 px-4 py-8 sm:px-6">
+    <div className="mx-auto rw-detail max-w-7xl space-y-8 px-4 py-8 sm:px-6">
       <nav aria-label="Breadcrumb" className="text-xs font-medium text-[var(--text-secondary)]">
         <Link href="/properties" className="rw-built-underline hover:text-[var(--accent-teal-strong)]">
           Explore
@@ -106,15 +106,15 @@ export default function PropertyDetailPage() {
           </div>
 
           {/* Highlight Monthly & Move-In Summary Card */}
-          <div className="grid grid-cols-2 gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+          <div className="rw-cost grid grid-cols-2 gap-3">
             <div>
-              <p className="text-xs font-medium text-[var(--text-secondary)]">Est. Monthly Total</p>
+              <p className="text-xs font-medium text-[var(--text-secondary)]">Monthly estimate</p>
               <p className="mt-0.5 text-xl font-semibold tabular-nums text-[var(--text-primary)]">
                 {formatBdtFromMinor(property.costs.totalMonthlyCost, property.currency)}
               </p>
             </div>
             <div>
-              <p className="text-xs font-medium text-[var(--text-secondary)]">Est. Move-In Upfront</p>
+              <p className="text-xs font-medium text-[var(--text-secondary)]">Move-in estimate</p>
               <p className="mt-0.5 text-xl font-semibold tabular-nums text-[var(--text-primary)]">
                 {formatBdtFromMinor(property.costs.estimatedMoveInCost, property.currency)}
               </p>
@@ -187,7 +187,7 @@ export default function PropertyDetailPage() {
           <div className="flex flex-wrap gap-3 pt-1">
             <SplitActionButton
               href={`/chat?propertyId=${property.id}`}
-              label="Ask AI Advisor about this listing"
+              label="Ask about this home"
               icon={<MessageSquareText className="h-4 w-4 shrink-0" strokeWidth={1.65} aria-hidden="true" />}
               menuLabel="Quick AI Advisor prompts for this listing"
               options={[
@@ -198,7 +198,7 @@ export default function PropertyDetailPage() {
                 },
                 {
                   label: 'Compare with alternatives',
-                  description: 'Evaluate nearby options in the comparison matrix',
+                  description: 'Compare costs and features side by side',
                   href: `/compare`,
                 },
                 {
@@ -214,7 +214,7 @@ export default function PropertyDetailPage() {
               className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-sm font-medium transition-colors duration-150 hover:bg-[var(--bg-muted)] cursor-pointer"
             >
               <Scale className="h-4 w-4 text-[var(--accent-teal-strong)]" strokeWidth={1.65} aria-hidden="true" />
-              <span>{isCompared ? 'In Compare List' : 'Add to Compare'}</span>
+              <span>{isCompared ? 'Remove from comparison' : 'Compare'}</span>
             </button>
             {user && (
               <button

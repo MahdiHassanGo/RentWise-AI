@@ -115,6 +115,9 @@ export default function AdminPage() {
     },
   });
 
+  const current = { properties: propsQuery, reviews: reviewsQuery, index: jobsQuery, audit: auditQuery }[tab];
+  const actionError = { properties: toggleStatusMutation, reviews: moderateMutation, index: retryJobsMutation, audit: null }[tab]?.error;
+
   if (loading) {
     return <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-[var(--text-secondary)]">Loading...</div>;
   }
@@ -123,7 +126,7 @@ export default function AdminPage() {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
         <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8">
-          <h1 className="font-display text-3xl font-normal">Restricted Admin Console</h1>
+          <h1 className="font-display text-3xl font-normal">Admin access required</h1>
           <p className="mt-2 text-sm text-[var(--text-secondary)]">
             Administrator credentials verified with MFA are required to access governance tools.
           </p>
@@ -134,27 +137,28 @@ export default function AdminPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
-      <div>
+      <div className="rw-banner"><div>
         <h1 className="font-display text-3xl font-normal text-[var(--text-primary)] sm:text-4xl">
-          Admin Governance Console
+          Manage RentWise
         </h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          Publish or pause listings, moderate resident reviews, process vector outbox jobs, and inspect audit trails.
-        </p>
+          Manage listings and reviews, refresh the search index and check recent activity.
+        </p></div>
       </div>
 
       <div className="flex flex-wrap gap-1.5 border-b border-[var(--border-subtle)] pb-3">
         {(
           [
-            ['reviews', 'Review Moderation'],
+            ['reviews', 'Review queue'],
             ['properties', 'Properties'],
-            ['index', 'Index Outbox'],
-            ['audit', 'Audit Log'],
+            ['index', 'Search index'],
+            ['audit', 'Activity log'],
           ] as const
         ).map(([key, label]) => (
           <button
             key={key}
             type="button"
+            aria-pressed={tab === key}
             onClick={() => setTab(key)}
             className={`relative isolate min-h-10 rounded-lg px-4 text-sm font-medium transition-colors duration-150 cursor-pointer ${
               tab === key
@@ -175,8 +179,13 @@ export default function AdminPage() {
         ))}
       </div>
 
-      {tab === 'reviews' && (
-        <div className="space-y-3">
+      {actionError && <p role="alert" className="text-[var(--danger)]">{actionError.message}</p>}
+      {current.isLoading && <p role="status">Loading…</p>}
+      {current.isError && (
+        <p role="alert">Couldn’t load this section. <button className="underline" onClick={() => current.refetch()}>Try again</button></p>
+      )}
+      {tab === 'reviews' && current.isSuccess && (
+        <div className="grid gap-4 lg:grid-cols-2">
           {(reviewsQuery.data?.data ?? []).length === 0 ? (
             <p className="text-sm text-[var(--text-secondary)]">No pending reviews in queue.</p>
           ) : (
@@ -260,7 +269,7 @@ export default function AdminPage() {
             onClick={() => retryJobsMutation.mutate()}
             className="min-h-10 rounded-lg bg-[var(--accent-btn)] px-4 text-xs font-medium text-white hover:bg-[var(--accent-btn-hover)] cursor-pointer"
           >
-            Process Pending / Failed Index Jobs
+            Retry pending and failed jobs
           </button>
           <div className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-sm">
             <table className="w-full text-left text-sm">

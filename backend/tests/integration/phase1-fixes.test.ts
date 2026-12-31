@@ -317,6 +317,23 @@ describe('Phase 1 Defect Regression Tests', () => {
       where: { sessionId, idempotencyKey: `user:${idemKey}` },
     });
     expect(storedUsers).toBe(1);
+
+    await prisma.chatMessage.createMany({
+      data: Array.from({ length: 100 }, (_, i) => ({
+        sessionId,
+        role: 'USER' as const,
+        requestId: 'past-' + i,
+        content: 'older',
+        createdAt: new Date(baseTime - 1000 - i),
+      })),
+    });
+    const latest = await request(app)
+      .get(`/api/v1/chat/sessions/${sessionId}/messages`)
+      .set('Cookie', cookie);
+    expect(latest.body.data).toHaveLength(100);
+    expect(latest.body.data.slice(-2).map((m: { role: string }) => m.role))
+      .toEqual(['USER', 'ASSISTANT']);
+    expect(latest.body.data.at(-2).content).toContain('Dhanmondi');
   });
 
   it('propagates AbortSignal cleanly into graph execution', async () => {

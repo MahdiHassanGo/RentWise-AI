@@ -40,6 +40,7 @@ export interface ChatMessageItem {
     uncertainty?: string[];
     noMatch?: boolean;
     aiMode?: string;
+    contextPropertyIds?: string[];
     modelVariant?: string;
     recommendedPropertyIds?: string[];
     recommendedCards?: RecommendedChatCard[];
@@ -60,6 +61,8 @@ export function useChat(initialPropertyId?: string) {
   const [sessions, setSessions] = useState<ChatSessionSummary[]>([]);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessageItem[]>([]);
+  const propertyId = initialPropertyId ?? messages.find(m => m.metadata?.contextPropertyIds?.length)
+    ?.metadata?.contextPropertyIds?.[0];
   const [streamingContent, setStreamingContent] = useState('');
   const [streamingSources, setStreamingSources] = useState<ChatCitation[]>([]);
   const [streamingMeta, setStreamingMeta] = useState<Record<string, unknown> | null>(null);
@@ -76,39 +79,54 @@ export function useChat(initialPropertyId?: string) {
 
   const abortRef = useRef<AbortController | null>(null);
 
-  const loadSessions = useCallback(async () => {
-    if (!user) return;
-    const res = await apiFetch<{ data: ChatSessionSummary[] }>('/chat/sessions');
-    setSessions(res.data);
-    if (!activeSessionId && res.data.length > 0 && res.data[0]) {
-      setActiveSessionId(res.data[0].id);
-    }
-  }, [user, activeSessionId]);
+  const busy = useRef(false);
+  const revision = useRef(0);
 
-  const loadMessages = useCallback(
-    async (sessionId: string) => {
-      if (!user) return;
-      const res = await apiFetch<{ data: ChatMessageItem[] }>(
-        `/chat/sessions/${sessionId}/messages`,
-      );
-      setMessages(res.data);
-    },
-    [user],
-  );
+  const chooseSession = (id: string | null) => {
+    if (busy.current || (id && activeSessionId === id)) return;
+    revision.current++;
+    setActiveSessionId(id);
+    setMessages([]);
+    setDraft('');
+    setErrorMessage(null);
+    setStatusMessage('');
+    setLastFailedPayload(null);
+  };
+
+  const loadSessions = useCallback(async () => {
+    const version = revision.current;
+    const res = await apiFetch<{ data: ChatSessionSummary[] }>('/chat/sessions');
+    if (version === revision.current) setSessions(res.data);
+  }, []);
+
+  const loadMessages = useCallback(async (sessionId: string) => {
+    const version = revision.current;
+    const res = await apiFetch<{ data: ChatMessageItem[] }>(
+      `/chat/sessions/${sessionId}/messages`,
+    );
+    if (version === revision.current) setMessages(res.data);
+  }, []);
 
   useEffect(() => {
     if (user) {
-      void loadSessions();
+      void loadSessions().catch(() => setErrorMessage('Could not load your chat history.'));
     } else {
       setSessions([]);
       setActiveSessionId(null);
       setMessages([]);
+      setDraft('');
+      setLastFailedPayload(null);
     }
+    const invalidate = () => { revision.current++; };
+    return () => {
+      invalidate();
+      abortRef.current?.abort();
+    };
   }, [user, loadSessions]);
 
   useEffect(() => {
-    if (user && activeSessionId) {
-      void loadMessages(activeSessionId);
+    if (user && activeSessionId && !busy.current) {
+      void loadMessages(activeSessionId).catch(() => setErrorMessage('Could not open this chat.'));
     }
   }, [user, activeSessionId, loadMessages]);
 
@@ -128,27 +146,19 @@ export function useChat(initialPropertyId?: string) {
     [user],
   );
 
-  const deleteSession = useCallback(
-    async (sessionId: string) => {
-      if (!user) return;
+  async function deleteSession(sessionId: string) {
+    if (!user || busy.current) return;
+    try {
       await apiFetch(`/chat/sessions/${sessionId}`, { method: 'DELETE' });
-      setSessions((prev) => {
-        const next = prev.filter((s) => s.id !== sessionId);
-        if (activeSessionId === sessionId) {
-          setActiveSessionId(next[0]?.id ?? null);
-          setMessages([]);
-        }
-        return next;
-      });
-    },
-    [user, activeSessionId],
-  );
+      setSessions(prev => prev.filter(s => s.id !== sessionId));
+      if (activeSessionId === sessionId) chooseSession(null);
+    } catch {
+      setErrorMessage('Could not delete the conversation. Please try again.');
+    }
+  }
 
   const cancelStream = useCallback(() => {
     abortRef.current?.abort();
-    abortRef.current = null;
-    setIsStreaming(false);
-    setStatusMessage('Response generation cancelled.');
   }, []);
 
   const executeStream = useCallback(
@@ -159,7 +169,7 @@ export function useChat(initialPropertyId?: string) {
       setStreamingSources([]);
       setStreamingMeta(null);
       setStreamingCards([]);
-      setStatusMessage('Analyzing verified property records and preparing grounded response...');
+      setStatusMessage('Checking listings…');
 
       if (!isRetry) {
         setMessages((prev) => [
@@ -189,7 +199,7 @@ export function useChat(initialPropertyId?: string) {
           },
           body: JSON.stringify({
             message: text,
-            ...(initialPropertyId ? { contextPropertyIds: [initialPropertyId] } : {}),
+            ...(propertyId ? { contextPropertyIds: [propertyId] } : {}),
           }),
           signal: controller.signal,
         });
@@ -205,6 +215,7 @@ export function useChat(initialPropertyId?: string) {
         const decoder = new TextDecoder();
         let buffer = '';
         let lastIndex = -1;
+        let complete = false;
 
         while (true) {
           const { done, value } = await reader.read();
@@ -256,20 +267,24 @@ export function useChat(initialPropertyId?: string) {
                   : 'Assistant failed to complete response';
               throw new Error(msg);
             } else if (eventName === 'done') {
-              setStatusMessage('Response complete.');
+              complete = true;
             }
           }
         }
 
-        setLastFailedPayload(null);
+        if (!complete) throw new Error('The connection closed before the answer was complete.');
         await loadMessages(sessionId);
-        await loadSessions();
+        setLastFailedPayload(null);
+        setStatusMessage('Response complete.');
+        void loadSessions().catch(() => setErrorMessage('Could not refresh your chat history.'));
         setStreamingContent('');
         setStreamingSources([]);
         setStreamingCards([]);
       } catch (err) {
         if ((err as Error).name === 'AbortError') {
-          setStatusMessage('Cancelled.');
+          setStatusMessage('Stopped.');
+          setDraft(text);
+          setLastFailedPayload({ sessionId, message: text, idempotencyKey });
           return;
         }
         const msg = err instanceof Error ? err.message : 'Unable to send message';
@@ -278,45 +293,50 @@ export function useChat(initialPropertyId?: string) {
         setLastFailedPayload({ sessionId, message: text, idempotencyKey });
         setStatusMessage('Error sending message.');
       } finally {
+        busy.current = false;
         setIsStreaming(false);
         abortRef.current = null;
       }
     },
-    [initialPropertyId, loadMessages, loadSessions],
+    [propertyId, loadMessages, loadSessions],
   );
 
   const sendMessage = useCallback(
     async (text: string) => {
       const trimmed = text.trim();
-      if (!trimmed || !user || isStreaming) return;
+      if (!trimmed || !user || busy.current) return;
+      busy.current = true;
+      revision.current++;
+      setIsStreaming(true);
       let targetSessionId = activeSessionId;
       if (!targetSessionId) {
-        targetSessionId = await createNewSession(trimmed.slice(0, 60));
+        try {
+          targetSessionId = await createNewSession(trimmed.slice(0, 60));
+        } catch {
+          setErrorMessage('Could not start the chat. Please send your question again.');
+          setDraft(trimmed);
+          busy.current = false;
+          setIsStreaming(false);
+          return;
+        }
       }
       if (!targetSessionId) return;
 
-      const idempotencyKey = crypto.randomUUID();
+      const retry = lastFailedPayload?.sessionId === targetSessionId && lastFailedPayload.message === trimmed;
+      const idempotencyKey = retry ? lastFailedPayload.idempotencyKey : crypto.randomUUID();
       setDraft('');
-      await executeStream(targetSessionId, trimmed, idempotencyKey, false);
+      await executeStream(targetSessionId, trimmed, idempotencyKey, retry);
     },
-    [user, isStreaming, activeSessionId, createNewSession, executeStream],
+    [user, activeSessionId, createNewSession, executeStream, lastFailedPayload],
   );
 
-  const retryLast = useCallback(async () => {
-    if (!lastFailedPayload || isStreaming) return;
-    setDraft('');
-    await executeStream(
-      lastFailedPayload.sessionId,
-      lastFailedPayload.message,
-      lastFailedPayload.idempotencyKey,
-      true,
-    );
-  }, [lastFailedPayload, isStreaming, executeStream]);
+  const retryLast = () => lastFailedPayload && sendMessage(lastFailedPayload.message);
 
   return {
     sessions,
+    propertyId,
     activeSessionId,
-    setActiveSessionId,
+    setActiveSessionId: chooseSession,
     messages,
     streamingContent,
     streamingSources,
@@ -327,8 +347,7 @@ export function useChat(initialPropertyId?: string) {
     errorMessage,
     draft,
     setDraft,
-    canRetry: Boolean(lastFailedPayload),
-    createNewSession,
+    canRetry: lastFailedPayload?.message === draft.trim(),
     deleteSession,
     sendMessage,
     retryLast,

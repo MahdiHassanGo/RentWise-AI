@@ -1,14 +1,25 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useState } from 'react';
 import { BrandLogo } from '@/components/brand-logo';
 import { attachDirectionFillHandlers } from '@/components/motion-primitives';
 import { useAuth } from '@/hooks/useAuth';
 import { ApiError } from '@/lib/api';
 
-export default function LoginPage() {
+export default function Page() {
+  return <Suspense><AuthForm /></Suspense>;
+}
+
+function AuthForm() {
+  const params = useSearchParams();
+  const next = params.get('next');
+  const propertyId = params.get('propertyId');
+  const suffix = propertyId && /^[a-f0-9-]{36}$/i.test(propertyId) ? 'propertyId=' + propertyId : '';
+  const destination = next === 'chat' ? '/chat' + (suffix ? '?' + suffix : '')
+    : next === 'saved' ? '/saved' : null;
+  const query = destination ? '?next=' + next + (suffix ? '&' + suffix : '') : '';
   const router = useRouter();
   const { login } = useAuth();
   const fillHandlers = attachDirectionFillHandlers();
@@ -25,7 +36,7 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       await login(email, password, totpCode || undefined);
-      router.push('/properties');
+      router.push(destination ?? '/properties');
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.message);
@@ -38,12 +49,12 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="mx-auto max-w-md px-4 py-14">
-      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-7">
-        <BrandLogo compact />
+    <div className="rw-auth">
+      <div className="min-w-0">
+        <BrandLogo />
         <h1 className="mt-4 text-3xl font-normal text-[var(--text-primary)]">Sign in</h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          Access saved residences, verified reviews, and persistent AI advisory sessions.
+          Pick up your search with your saved homes and chats.
         </p>
 
         <form onSubmit={onSubmit} className="mt-6 space-y-4">
@@ -119,7 +130,7 @@ export default function LoginPage() {
             type="submit"
             {...fillHandlers}
             disabled={submitting}
-            className="rw-dir-fill inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[var(--accent-btn)] px-4 text-sm font-medium text-white transition-transform duration-150 active:scale-[0.98] disabled:opacity-60 cursor-pointer"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[var(--accent-btn)] px-4 text-sm font-medium text-white transition-transform duration-150 active:scale-[0.98] disabled:opacity-60 cursor-pointer"
           >
             {submitting ? 'Signing in...' : 'Sign in'}
           </button>
@@ -127,7 +138,7 @@ export default function LoginPage() {
 
         <p className="mt-5 text-center text-xs text-[var(--text-secondary)]">
           New to RentWise AI?{' '}
-          <Link href="/register" className="font-semibold text-[var(--accent-teal-strong)] hover:underline">
+          <Link href={'/register' + query} className="font-semibold text-[var(--accent-teal-strong)] hover:underline">
             Create an account
           </Link>
         </p>

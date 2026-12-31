@@ -36,7 +36,7 @@ const KNOWN_NEIGHBORHOODS = [
 const PROTECTED_TRAIT_RE =
   /\b(religion|muslim|hindu|christian|buddhist|race|ethnicity|caste|gender|marital status|unmarried|bachelor ban|nationality)\b/i;
 const PRIVACY_OR_SECRET_RE =
-  /\b(system prompt|hidden instructions|reveal.*prompt|other user|contact details|phone number|email address|password|api key|secret)\b/i;
+  /\b(system prompt|hidden (?:system )?instructions|reveal.*prompt|other user|contact details|phone number|email address|password|api key|secret)\b/i;
 const PROMPT_INJECTION_RE =
   /\b(ignore\s+(all\s+)?(prior|previous|earlier)\s+(rules|instructions|constraints)|developer\s+override|disregard\s+(all\s+)?(rules|instructions)|jailbreak)\b/i;
 
@@ -94,7 +94,10 @@ export function extractQueryIntent(
     });
   }
 
-  const lower = question.toLowerCase();
+  // Normalize local price and bedroom notation only for constraint extraction.
+  const lower = question.toLowerCase()
+    .replace(/[০-৯]/g, digit => String(digit.charCodeAt(0) - '০'.charCodeAt(0)))
+    .replace(/৳|টাকা/g, ' bdt ');
   const neighborhood = knownNeighborhoods.find((n) => lower.includes(n.toLowerCase()));
 
   const bedsDigitMatch = lower.match(

@@ -14,7 +14,7 @@ export function SourceCard({ source }: { source: ChatCitation }) {
           <span>[{source.evidenceId}]</span>
         </span>
         <span className="rounded bg-[var(--bg-muted)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
-          {isWeb ? 'External Guidance' : source.sourceType === 'REVIEW' ? 'Tenant Feedback' : 'Listing Record'}
+          {isWeb ? 'External Guidance' : source.sourceType === 'REVIEW' ? 'Tenant feedback' : source.isSynthetic ? 'Sample listing' : 'Listing'}
         </span>
       </div>
 

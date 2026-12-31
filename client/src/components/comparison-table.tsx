@@ -35,7 +35,7 @@ export function ComparisonTable({
   return (
     <div className="space-y-6">
       <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)]">
-        <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+        <table className="rw-comparison w-full min-w-[680px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-muted)]">
               <th scope="col" className="w-52 p-4 font-semibold text-[var(--text-primary)]">
@@ -47,10 +47,13 @@ export function ComparisonTable({
                 return (
                   <th key={p.id} scope="col" className="p-4 align-top">
                     <div className="space-y-1.5">
+                      {p.imageUrls[0] && (
+                        <img src={p.imageUrls[0]} alt="" className="mb-3 h-28 w-full rounded-xl object-cover" />
+                      )}
                       {isBest && (
                         <span className="inline-flex items-center gap-1.5 rounded-md bg-[var(--accent-btn)] px-2.5 py-0.5 text-[11px] font-medium text-white">
                           <Award className="h-3 w-3" strokeWidth={1.65} aria-hidden="true" />
-                          <span>Top Preference Match</span>
+                          <span>Best match</span>
                         </span>
                       )}
                       <div>
@@ -82,7 +85,7 @@ export function ComparisonTable({
           <tbody className="divide-y divide-[var(--border-subtle)]">
             <tr>
               <th scope="row" className="p-4 font-medium text-[var(--text-secondary)]">
-                Preference Match Score
+                Match score
               </th>
               {properties.map((p) => {
                 const rank = rankMap.get(p.id);
@@ -120,7 +123,7 @@ export function ComparisonTable({
             </tr>
             <tr>
               <th scope="row" className="p-4 font-medium text-[var(--text-secondary)]">
-                Estimated Monthly Total
+                Monthly estimate
               </th>
               {properties.map((p) => (
                 <td key={p.id} className="p-4 font-semibold tabular-nums text-[var(--text-primary)]">
@@ -140,7 +143,7 @@ export function ComparisonTable({
             </tr>
             <tr>
               <th scope="row" className="p-4 font-medium text-[var(--text-secondary)]">
-                Estimated Upfront Move-In
+                Move-in estimate
               </th>
               {properties.map((p) => (
                 <td key={p.id} className="p-4 font-medium tabular-nums">
@@ -213,10 +216,10 @@ export function ComparisonTable({
         >
           <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-muted)] px-5 py-3">
             <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-              Scoring Breakdown Tickets
+              How each home scored
             </h2>
             <span className="font-mono text-[11px] text-[var(--text-muted)]">
-              Select a row to inspect
+              Select a home for details
             </span>
           </div>
           <div className="divide-y divide-[var(--border-subtle)]">
@@ -293,7 +296,7 @@ export function ComparisonTable({
                               href={`/properties/${prop.id}`}
                               className="rw-built-underline font-medium text-[var(--accent-teal-strong)]"
                             >
-                              Open property ledger
+                              View home
                             </Link>
                           </div>
                         )}

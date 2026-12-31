@@ -37,7 +37,7 @@ export function PropertyFilters({ filters, onChange, onReset }: PropertyFiltersP
     <div className="space-y-4">
       <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
         <div className="flex items-center gap-2">
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">Filter Residences</h2>
+          <h2 className="text-sm font-semibold text-[var(--text-primary)]">Filters</h2>
           {activeCount > 0 && (
             <span className="rounded-md bg-[var(--bg-teal-soft)] px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-[var(--accent-teal-strong)]">
               {activeCount}
@@ -102,7 +102,7 @@ export function PropertyFilters({ filters, onChange, onReset }: PropertyFiltersP
             htmlFor="filter-total-budget"
             className="block text-xs font-medium text-[var(--text-secondary)]"
           >
-            Max Total Monthly (BDT)
+            Monthly budget (BDT)
           </label>
           <div className="rw-focus-line mt-1.5">
             <input
@@ -306,26 +306,6 @@ export function PropertyFilters({ filters, onChange, onReset }: PropertyFiltersP
           })}
         </div>
       </fieldset>
-
-      <div>
-        <label htmlFor="filter-sort" className="block text-xs font-medium text-[var(--text-secondary)]">
-          Sort order
-        </label>
-        <div className="rw-focus-line mt-1.5">
-          <select
-            id="filter-sort"
-            value={filters.sort ?? 'newest'}
-            onChange={(e) => onChange({ ...filters, sort: e.target.value, page: 1 })}
-            className={INPUT_CLASS}
-          >
-            <option value="newest">Newest listings</option>
-            <option value="total_cost_asc">Lowest total monthly cost</option>
-            <option value="rent_asc">Lowest base rent</option>
-            <option value="area_desc">Largest size (sqft)</option>
-            <option value="rating_desc">Highest rated</option>
-          </select>
-        </div>
-      </div>
     </div>
   );
 }

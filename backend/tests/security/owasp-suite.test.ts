@@ -34,7 +34,9 @@ describe('OWASP Top 10:2025 & GenAI Top 10:2026 Security Suite', () => {
     await prisma.property.deleteMany({ where: { sourceType: 'VERIFIED_PARTNER' } });
     await runSeed(prisma);
 
-    const p = await prisma.property.findFirstOrThrow({ where: { status: 'AVAILABLE' } });
+    const p = await prisma.property.findFirstOrThrow({
+      where: { status: 'AVAILABLE', neighborhood: 'Dhanmondi', bedrooms: 2 },
+    });
     availablePropId = p.id;
   });
 

@@ -9,11 +9,11 @@ Full-stack residential property discovery, canonical cost calculation, multi-pro
 
 ## Product Showcase
 
-### 1. Landing & Interactive 3D Hero Search
-![Home & Hero Cost Search](docs/screenshots/home-hero.jpg)
+### 1. Landing & Hero Cost Search
+![Home & Hero Cost Search](docs/screenshots/home-hero.png)
 
 ### 2. Explore Catalog & Strict Hard Filtering
-![Explore Residences & Hard Filters](docs/screenshots/explore-catalog.jpg)
+![Explore Residences & Hard Filters](docs/screenshots/explore-catalog.png)
 
 ### 3. Property Detail & Monthly Cost Breakdown
 ![Property Detail & Cost Breakdown](docs/screenshots/property-detail.png)
@@ -23,6 +23,11 @@ Full-stack residential property discovery, canonical cost calculation, multi-pro
 
 ### 5. Evidence-Grounded AI Advisor (`[P#]` & `[R#]` Citations)
 ![AI Advisor Verified Chat & Evidence Citations](docs/screenshots/ai-advisor-chat.png)
+
+### 6. Mobile Views (Home & AI Advisor)
+| Mobile Home | Mobile AI Advisor |
+| --- | --- |
+| ![Mobile Home](docs/screenshots/mobile-home.png) | ![Mobile AI Advisor](docs/screenshots/mobile-chat.png) |
 
 ---
 
@@ -200,7 +205,7 @@ python3 backend/scripts/local_embed_server.py
 
 ### 4. Verify Tests & Evaluation
 ```bash
-# Backend checks & 39 tests across 8 files
+# Backend checks & 49 tests across 9 files
 cd backend && bun run typecheck && bun run lint && bun run test
 
 # Client typecheck, lint & production build
@@ -217,7 +222,7 @@ cd backend && bun run eval:run
 
 - **Frontend (`rentwiseai-frontend`):** Next.js App Router deployed from `client/` with `INTERNAL_API_URL=https://rentwiseai-backend.vercel.app`, keeping browser API calls same-origin (`/api/v1/*`) for `__Host-rw_session` cookies, CSRF protection, and strict nonce CSP.
 - **Backend (`rentwiseai-backend`):** Bundled via `bun build` into an ESM Node `22.x` serverless handler ([`vercelApp.ts`](backend/src/vercelApp.ts) -> [`api/index.mjs`](backend/api/index.mjs)) with `maxDuration: 60` ([`vercel.json`](backend/vercel.json)), Prisma `rhel-openssl-3.0.x` binary targets, and single-flight cold-start LanceDB initialization in `/tmp/lancedb_data` ([`vectorBootstrap.ts`](backend/src/services/vectorBootstrap.ts)).
-- **Live Free-Tier AI Option (OpenRouter):** Configured with `LLM_PROVIDER=local` (`https://openrouter.ai/api/v1`, `nvidia/nemotron-3.5-lightning:free`, reasoning disabled for clean JSON/Markdown compliance) and `EMBEDDING_PROVIDER=openai` (`nvidia/nemotron-3.5-embed-1b:free`, 384 dims), backed by Neon PostgreSQL and Upstash Redis.
+- **Live AI & Embeddings (OpenRouter + Local MiniLM):** Production runs `AI_MODE=live` with `LLM_PROVIDER=local` (`https://openrouter.ai/api/v1`, `nvidia/nemotron-3.5-lightning:free`, reasoning disabled for clean cited Markdown compliance) and `EMBEDDING_PROVIDER=openai` (`sentence-transformers/all-minilm-l6-v2`, 384 dims, threshold `0.35`), backed by Neon PostgreSQL and Upstash Redis. Local development pairs the same live OpenRouter LLM with the offline cached `sentence-transformers/all-MiniLM-L6-v2` server (`backend/scripts/local_embed_server.py` on `127.0.0.1:8001/v1`).
 - **Container Option:** [`backend/Dockerfile`](backend/Dockerfile) uses `oven/bun:1.4.2-slim` (Debian glibc) so `@lancedb/lancedb`, `@node-rs/argon2`, and Prisma run natively on Linux x64 container hosts.
 
 ---

@@ -15,14 +15,14 @@ export default function AccountPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   if (loading) {
-    return <div className="mx-auto max-w-2xl px-4 py-12 text-sm text-[var(--text-secondary)]">Loading account...</div>;
+    return <div className="mx-auto max-w-3xl px-4 py-12 text-sm text-[var(--text-secondary)]">Loading account...</div>;
   }
 
   if (!user) {
     return (
       <div className="mx-auto max-w-xl px-4 py-14 text-center">
         <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 shadow-sm">
-          <h1 className="font-display text-3xl font-normal text-[var(--text-primary)]">Account & Privacy</h1>
+          <h1 className="font-display text-3xl font-normal text-[var(--text-primary)]">Account and privacy</h1>
           <p className="mt-2 text-sm text-[var(--text-secondary)]">
             Sign in to manage email verification, saved conversations, or permanent account deletion.
           </p>
@@ -71,9 +71,9 @@ export default function AccountPage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-8 px-4 py-8 sm:px-6">
-      <div className="border-b border-[var(--border-subtle)] pb-4">
-        <h1 className="font-display text-3xl font-normal text-[var(--text-primary)] sm:text-4xl">Account & Privacy</h1>
+    <div className="mx-auto max-w-3xl space-y-8 px-4 py-8 sm:px-6">
+      <div className="rw-banner">
+        <h1 className="font-display text-3xl font-normal text-[var(--text-primary)] sm:text-4xl">Account and privacy</h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
           Signed in as {user.displayName} ({user.email}) · Role: {user.role}
         </p>
@@ -91,11 +91,11 @@ export default function AccountPage() {
       )}
 
       <section className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm">
-        <h2 className="text-base font-bold text-[var(--text-primary)]">Email Verification Status</h2>
+        <h2 className="text-base font-bold text-[var(--text-primary)]">Verify your email</h2>
         <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
           {user.emailVerified
             ? 'Your email address is verified. You can submit property reviews for moderation.'
-            : 'Email not yet verified. Enter your verification token from your confirmation dispatch.'}
+            : 'Enter the verification code we sent to your email.'}
         </p>
         {!user.emailVerified && (
           <form onSubmit={handleVerify} className="flex flex-wrap gap-2.5 pt-1">
@@ -124,7 +124,7 @@ export default function AccountPage() {
       </section>
 
       <section className="space-y-3 rounded-2xl border border-red-300 bg-[var(--bg-surface)] p-6 shadow-sm dark:border-red-900">
-        <h2 className="text-base font-bold text-[var(--danger)]">Delete Account & Data</h2>
+        <h2 className="text-base font-bold text-[var(--danger)]">Delete account and data</h2>
         <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
           Permanently erases your profile, active sessions, saved residences, and chat history. Re-enter your password to confirm.
         </p>

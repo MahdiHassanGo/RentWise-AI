@@ -64,10 +64,15 @@ function createLimiter(options: {
         outcome: 'DENIED',
         requestId: req.requestId ?? 'unknown',
       });
+      const seconds = Number(res.getHeader('Retry-After'));
+      const minutes = Math.ceil(seconds / 60);
+      const retry = Number.isFinite(seconds) && seconds > 0
+        ? `Try again in ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}.`
+        : 'Please try again later.';
       res.status(429).json({
         error: {
           code: 'RATE_LIMITED',
-          message: 'Too many requests; please retry after the indicated wait window.',
+          message: `Too many requests. ${retry}`,
           requestId: req.requestId ?? 'unknown',
         },
       });

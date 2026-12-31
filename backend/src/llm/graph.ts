@@ -9,6 +9,7 @@ import { rankProperties } from '../services/ranking';
 import { redactPiiAndSecrets } from '../utils/redact';
 import {
   createLLMProvider,
+  answerWithoutGeneration,
   type EvidencePropertyRecord,
   type EvidenceReviewRecord,
   type EvidenceWebRecord,
@@ -178,7 +179,7 @@ export function buildRentWiseGraph(customProvider?: LLMProvider) {
         return {
           eligiblePropertyIds: [],
           noMatchReason:
-            'No available properties matched all of your specified hard constraints (such as neighborhood, bedroom count, budget cap, or required amenities). Try increasing your monthly budget or relaxing one constraint.',
+            'No homes match all your filters. Try a nearby neighborhood or increase your monthly budget.',
         };
       }
 
@@ -343,7 +344,12 @@ export function buildRentWiseGraph(customProvider?: LLMProvider) {
       });
 
       const titleMap = new Map(props.map((p) => [p.id, p.title]));
-      const evidenceReviews: EvidenceReviewRecord[] = reviews.slice(0, 6).map((r, idx) => ({
+      const uniqueReviews = new Map<string, (typeof reviews)[number]>();
+      for (const review of reviews) {
+        const key = review.content.trim().toLowerCase().replace(/\s+/g, ' ');
+        if (!uniqueReviews.has(key)) uniqueReviews.set(key, review);
+      }
+      const evidenceReviews: EvidenceReviewRecord[] = [...uniqueReviews.values()].slice(0, 6).map((r, idx) => ({
         evidenceId: `R${idx + 1}`,
         reviewId: r.id,
         propertyId: r.propertyId,
@@ -358,18 +364,19 @@ export function buildRentWiseGraph(customProvider?: LLMProvider) {
     })
     .addNode('generateAnswer', async (state) => {
       throwIfAborted();
-      const rawOutput = await provider.generateChat(
-        {
-          question: state.sanitizedQuestion,
-          history: state.history,
-          properties: state.evidenceProperties,
-          reviews: state.evidenceReviews,
-          webResults: state.evidenceWeb,
-          refusalReason: state.intent?.refusalReason ?? null,
-          noMatchReason: state.noMatchReason,
-        },
-        getActiveSignal(),
-      );
+      const input = {
+        question: state.sanitizedQuestion,
+        history: state.history,
+        properties: state.evidenceProperties,
+        reviews: state.evidenceReviews,
+        webResults: state.evidenceWeb,
+        refusalReason: state.intent?.refusalReason ?? null,
+        noMatchReason: state.intent?.intentType === 'GENERAL_LEASE' && !state.evidenceWeb.length
+          ? 'I could not find a source for this lease question. Please check the lease with a qualified local adviser.'
+          : state.noMatchReason,
+      };
+      const rawOutput = answerWithoutGeneration(input) ??
+        await provider.generateChat(input, getActiveSignal());
       return { rawOutput };
     })
     .addNode('verifyOrFallback', async (state) => {

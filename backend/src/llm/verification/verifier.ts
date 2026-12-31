@@ -82,7 +82,7 @@ function extractCurrencyMentions(line: string): Array<{ amount: number; context:
 }
 
 function buildPropertyCanonicalFieldSet(p: EvidencePropertyRecord): {
-  positiveValues: Set<number>;
+  canonicalValues: Set<number>;
   fields: Record<string, number | null>;
 } {
   const fields: Record<string, number | null> = {
@@ -95,13 +95,13 @@ function buildPropertyCanonicalFieldSet(p: EvidencePropertyRecord): {
     moveIn: p.moveInMajor,
   };
 
-  const positiveValues = new Set<number>();
+  const canonicalValues = new Set<number>();
   for (const val of Object.values(fields)) {
-    if (val !== null && val > 0) {
-      positiveValues.add(val);
+    if (val !== null && val >= 0) {
+      canonicalValues.add(val);
     }
   }
-  return { positiveValues, fields };
+  return { canonicalValues, fields };
 }
 
 function checkFieldSpecificMatch(
@@ -226,9 +226,10 @@ export function inspectOutputGrounding(params: {
     }
 
     const isIndentedSubItem = /^\s{2,}(?:[-*]|\d+\.)?\s*\S/.test(rawLine);
+    const isBulletUnderHeading = /^\s*[-*]\s+\S/.test(rawLine) && activeSectionProps.length === 1;
     if (explicitProps.length > 0) {
       activeSectionProps = explicitProps;
-    } else if (!isIndentedSubItem) {
+    } else if (!isIndentedSubItem && !isBulletUnderHeading) {
       activeSectionProps = [];
     }
 
@@ -238,23 +239,28 @@ export function inspectOutputGrounding(params: {
     const matchedProps: EvidencePropertyRecord[] =
       explicitProps.length > 0
         ? explicitProps
-        : isIndentedSubItem && activeSectionProps.length > 0
+        : (isIndentedSubItem || isBulletUnderHeading) && activeSectionProps.length > 0
           ? activeSectionProps
           : params.properties.length === 1 && params.properties[0]
             ? [params.properties[0]]
             : [];
 
     if (matchedProps.length === 0) {
-      issues.push(`Price claim without cited property reference: "${rawLine.slice(0, 80)}"`);
+      const nonCapMentions = currencyMentions.filter(
+        (m) => !/\b(?:under|below|within|up\s+to|max(?:imum)?|budget(?:\s+of|\s+cap)?)\s*$/i.test(m.context),
+      );
+      if (nonCapMentions.length > 0) {
+        issues.push(`Price claim without cited property reference: "${rawLine.slice(0, 80)}"`);
+      }
       continue;
     }
 
     // If a single property is matched on this line, verify every amount & labeled field strictly against THAT property
     if (matchedProps.length === 1) {
       const targetProp = matchedProps[0]!;
-      const { positiveValues, fields } = buildPropertyCanonicalFieldSet(targetProp);
+      const { canonicalValues, fields } = buildPropertyCanonicalFieldSet(targetProp);
       for (const mention of currencyMentions) {
-        if (!positiveValues.has(mention.amount)) {
+        if (!canonicalValues.has(mention.amount)) {
           issues.push(
             `Numeric mismatch for ${targetProp.evidenceId} (${targetProp.title}): cited BDT ${mention.amount}`,
           );
@@ -268,7 +274,7 @@ export function inspectOutputGrounding(params: {
       }
     } else {
       // Multiple properties on one comparison line: every cited amount must match at least one property referenced on THAT line
-      const perLineSets = matchedProps.map((p) => buildPropertyCanonicalFieldSet(p).positiveValues);
+      const perLineSets = matchedProps.map((p) => buildPropertyCanonicalFieldSet(p).canonicalValues);
       for (const mention of currencyMentions) {
         if (!perLineSets.some((s) => s.has(mention.amount))) {
           issues.push(`Unmatched price BDT ${mention.amount} on multi-property line`);

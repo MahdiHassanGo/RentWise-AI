@@ -15,10 +15,10 @@ export function SiteFooter() {
         <div className="flex flex-wrap items-start justify-between gap-8">
           <div className="max-w-sm">
             <Link href="/" className="inline-flex items-center">
-              <BrandLogo compact />
+              <BrandLogo />
             </Link>
             <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-              Dhaka apartments with clear monthly and move-in costs, side-by-side scoring, and source-cited guidance.
+              Compare monthly costs, move-in fees and resident reviews for homes in Dhaka.
             </p>
           </div>
 
@@ -40,7 +40,7 @@ export function SiteFooter() {
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-5 text-xs text-[var(--text-muted)]">
           <p>© {new Date().getFullYear()} RentWise AI · Dhaka</p>
-          <p className="font-mono text-[11px]">Currency: BDT · Canonical cost ledger</p>
+          <p className="font-mono text-[11px]">Prices in Bangladeshi taka (BDT)</p>
         </div>
       </div>
     </footer>

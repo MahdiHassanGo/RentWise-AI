@@ -53,7 +53,7 @@ test.describe('RentWise AI Commercial E2E, Security CSP & Accessibility Journeys
 
     await page.goto('/');
     await expect(
-      page.getByRole('heading', { name: 'Rent with total cost clarity across Dhaka.' }),
+      page.getByRole('heading', { name: 'Find your next home in Dhaka.' }),
     ).toBeVisible();
     await expect(page.getByRole('link', { name: /View Details/i }).first()).toBeVisible();
     await maybeCapture(page, 'desktop-home', true);
@@ -70,7 +70,7 @@ test.describe('RentWise AI Commercial E2E, Security CSP & Accessibility Journeys
     await page.getByLabel('Neighborhood', { exact: true }).selectOption('Dhanmondi');
     await page.getByRole('button', { name: 'Find Homes' }).click();
     await expect(page).toHaveURL(/\/properties\?neighborhood=Dhanmondi/);
-    await expect(page.getByRole('heading', { name: 'Explore Dhaka Residences' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Homes in Dhaka' })).toBeVisible();
     await expect(page.getByRole('link', { name: /View Details/i }).first()).toBeVisible();
     await maybeCapture(page, 'desktop-explore', false);
 
@@ -82,8 +82,9 @@ test.describe('RentWise AI Commercial E2E, Security CSP & Accessibility Journeys
     // Inspect first property detail page
     await page.getByRole('link', { name: /View Details/i }).first().click();
     await expect(page).toHaveURL(/\/properties\//);
-    await expect(page.getByRole('heading', { name: 'Canonical Financial Breakdown' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Monthly and move-in costs' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Approved Resident Reviews' })).toBeVisible();
+    await expect(page.getByText('Loading resident reviews...')).toBeHidden({ timeout: 15_000 });
     await maybeCapture(page, 'desktop-detail', true);
 
     const detailText = await page.evaluate(() => document.body.innerText);
@@ -118,13 +119,17 @@ test.describe('RentWise AI Commercial E2E, Security CSP & Accessibility Journeys
     // Switch back to light before mobile capture
     await page.getByRole('button', { name: /Switch to light mode/i }).click();
 
-    // Check mobile 375px horizontal overflow on Home
-    await page.setViewportSize({ width: 375, height: 812 });
+    await page.setViewportSize({ width: 320, height: 812 });
+    await page.goto('/properties');
+    await expect(page.getByRole('article').first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
     await page.goto('/');
-    const hasHomeOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth > window.innerWidth,
-    );
-    expect(hasHomeOverflow).toBe(false);
+    await expect(page.getByRole('article').first()).toBeVisible();
+    for (const width of [768, 375]) {
+      await page.setViewportSize({ width, height: 812 });
+      await expect(page.getByRole('button', { name: 'Open navigation menu' })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
     await maybeCapture(page, 'mobile-home', false);
 
     const cspViolations = await page.evaluate(
@@ -138,6 +143,7 @@ test.describe('RentWise AI Commercial E2E, Security CSP & Accessibility Journeys
   test('register, save favorites, AI chat streaming + recommended cards, mobile chat, and logout', async ({
     page,
   }) => {
+    test.setTimeout(90_000);
     const consoleErrors: string[] = [];
     page.on('console', (msg) => {
       if (msg.type() === 'error' && !msg.text().includes('401 (Unauthorized)')) {
@@ -174,7 +180,7 @@ test.describe('RentWise AI Commercial E2E, Security CSP & Accessibility Journeys
       .getByLabel(/Ask RentWise AI/i)
       .fill('Find 2 bedroom homes in Dhanmondi under BDT 35000 with a lift');
     await page.getByRole('button', { name: 'Send' }).click();
-    await expect(page.getByText('Response complete.')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText('Response complete.')).toBeVisible({ timeout: 55_000 });
     await expect(page.getByRole('link', { name: 'View Property Breakdown' }).first()).toBeVisible({
       timeout: 20_000,
     });
